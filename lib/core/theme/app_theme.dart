@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -90,6 +91,13 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
+      splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: scaffoldBackground,
         foregroundColor: colorScheme.onSurface,
@@ -194,6 +202,25 @@ abstract final class AppTheme {
         selectedColor: colorScheme.primaryContainer,
         side: BorderSide(color: outline),
         labelStyle: TextStyle(color: colorScheme.onSurface),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: colorScheme.brightness == Brightness.dark
+            ? AppColors.darkPrimaryContainer
+            : AppColors.lightText,
+        contentTextStyle: const TextStyle(
+          color: AppColors.darkText,
+          fontSize: 14,
+        ),
+        actionTextColor: AppColors.darkPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: colorScheme.brightness == Brightness.dark
+                ? AppColors.darkOutline
+                : Colors.transparent,
+          ),
+        ),
       ),
     );
   }

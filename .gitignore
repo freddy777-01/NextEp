@@ -50,3 +50,10 @@ app.*.map.json
 config/*.json
 !config/env.example.json
 dart_defines*.json
+
+# Android release signing keystores & credentials (never commit)
+android/key.properties
+*.jks
+*.keystore
+*.p12
+

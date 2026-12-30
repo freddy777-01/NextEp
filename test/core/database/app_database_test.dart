@@ -61,4 +61,56 @@ void main() {
     expect(rows.first.provider, BackupProviderType.googleDrive);
     expect(rows.first.remoteFileId, 'drive-file-123');
   });
+
+  test('marks whole season watched and restores exact prior snapshot on undo',
+      () async {
+    final showId = await db.into(db.shows).insert(
+          ShowsCompanion.insert(
+            source: MediaSource.tmdb,
+            externalId: '2001',
+            title: 'Mayfair Witches',
+          ),
+        );
+
+    final e1 = await db.into(db.episodes).insert(
+          EpisodesCompanion.insert(
+            showLocalId: showId,
+            seasonNumber: 2,
+            episodeNumber: 1,
+            watched: const Value(true),
+          ),
+        );
+    final e2 = await db.into(db.episodes).insert(
+          EpisodesCompanion.insert(
+            showLocalId: showId,
+            seasonNumber: 2,
+            episodeNumber: 2,
+            watched: const Value(false),
+          ),
+        );
+
+    final before = await db.watchEpisodesForShow(showId).first;
+    final snapshot = before
+        .map(
+          (e) => (
+            localId: e.localId,
+            watched: e.watched,
+            watchedAt: e.watchedAt,
+          ),
+        )
+        .toList();
+
+    await db.setSeasonEpisodesWatched(
+      showLocalId: showId,
+      seasonNumber: 2,
+      watched: true,
+    );
+    final afterMark = await db.watchEpisodesForShow(showId).first;
+    expect(afterMark.every((e) => e.watched), isTrue);
+
+    await db.restoreEpisodesWatchState(snapshot);
+    final afterUndo = await db.watchEpisodesForShow(showId).first;
+    expect(afterUndo.firstWhere((e) => e.localId == e1).watched, isTrue);
+    expect(afterUndo.firstWhere((e) => e.localId == e2).watched, isFalse);
+  });
 }

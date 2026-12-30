@@ -1,63 +1,487 @@
+import 'dart:async';
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Top-level navigation shell hosting the five core NextEp tabs.
-class AppShellScreen extends StatelessWidget {
+import '../../../core/updates/update_providers.dart';
+import '../../profile/presentation/widgets/app_update_sheet.dart';
+
+class _NavItemSpec {
+  const _NavItemSpec({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
+const List<_NavItemSpec> _kNavItems = [
+  _NavItemSpec(
+    label: 'Shows',
+    icon: Icons.tv_outlined,
+    selectedIcon: Icons.tv_rounded,
+  ),
+  _NavItemSpec(
+    label: 'Movies',
+    icon: Icons.local_movies_outlined,
+    selectedIcon: Icons.local_movies_rounded,
+  ),
+  _NavItemSpec(
+    label: 'Explore',
+    icon: Icons.search_outlined,
+    selectedIcon: Icons.search_rounded,
+  ),
+  _NavItemSpec(
+    label: 'Calendar',
+    icon: Icons.calendar_month_outlined,
+    selectedIcon: Icons.calendar_month_rounded,
+  ),
+  _NavItemSpec(
+    label: 'Profile',
+    icon: Icons.person_outline_rounded,
+    selectedIcon: Icons.person_rounded,
+  ),
+];
+
+/// Top-level navigation shell hosting the five NextEp tabs with smooth directional
+/// page cross-fades and a playful elastic sliding Misty Seafoam bottom-nav pill.
+class AppShellScreen extends ConsumerStatefulWidget {
   const AppShellScreen({
     required this.navigationShell,
+    required this.children,
     super.key,
   });
 
   final StatefulNavigationShell navigationShell;
+  final List<Widget> children;
+
+  @override
+  ConsumerState<AppShellScreen> createState() => _AppShellScreenState();
+}
+
+class _AppShellScreenState extends ConsumerState<AppShellScreen> {
+  int _previousIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _previousIndex = widget.navigationShell.currentIndex;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref.read(appUpdateControllerProvider.notifier).checkOnStartupIfDue(),
+      );
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant AppShellScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.navigationShell.currentIndex !=
+        widget.navigationShell.currentIndex) {
+      _previousIndex = oldWidget.navigationShell.currentIndex;
+    }
+  }
 
   void _onDestinationSelected(int index) {
-    navigationShell.goBranch(
+    if (index != widget.navigationShell.currentIndex) {
+      HapticFeedback.selectionClick();
+      _previousIndex = widget.navigationShell.currentIndex;
+    }
+    widget.navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final outline = Theme.of(context).colorScheme.outline;
+    final currentIndex = widget.navigationShell.currentIndex;
+    final movingRight = currentIndex >= _previousIndex;
 
     return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: outline)),
+      body: _AnimatedBranchStack(
+        currentIndex: currentIndex,
+        movingRight: movingRight,
+        children: widget.children,
+      ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AppUpdateBanner(),
+          ElasticBottomNavBar(
+            selectedIndex: currentIndex,
+            onDestinationSelected: _onDestinationSelected,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Custom Material 3-styled bottom navigation bar whose active Misty Seafoam pill
+/// stretches and glides elastically from the previous menu to the newly tapped menu.
+class ElasticBottomNavBar extends StatefulWidget {
+  const ElasticBottomNavBar({
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    super.key,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  State<ElasticBottomNavBar> createState() => _ElasticBottomNavBarState();
+}
+
+class _ElasticBottomNavBarState extends State<ElasticBottomNavBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pillController;
+  double _fromIndex = 0;
+  double _toIndex = 0;
+
+  static const double _pillWidth = 64.0;
+  static const double _pillHeight = 32.0;
+  static const double _barHeight = 72.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromIndex = widget.selectedIndex.toDouble();
+    _toIndex = widget.selectedIndex.toDouble();
+    _pillController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 440),
+      value: 1.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant ElasticBottomNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      // Capture current mid-flight center if user taps rapidly between menus.
+      final currentMid = lerpDouble(
+        _fromIndex,
+        _toIndex,
+        Curves.easeInOutCubic.transform(_pillController.value),
+      )!;
+      _fromIndex = currentMid;
+      _toIndex = widget.selectedIndex.toDouble();
+      final distance = (_toIndex - _fromIndex).abs();
+      _pillController.duration = Duration(
+        milliseconds: (380 + distance * 35).round().clamp(380, 520),
+      );
+      _pillController.reset();
+      unawaited(_pillController.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _pillController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bgColor =
+        theme.navigationBarTheme.backgroundColor ?? colors.surfaceContainer;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(top: BorderSide(color: colors.outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: _barHeight,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final count = _kNavItems.length;
+              final itemWidth = constraints.maxWidth / count;
+
+              return Stack(
+                children: [
+                  // Elastic stretching & sliding Misty Seafoam pill behind icons
+                  AnimatedBuilder(
+                    animation: _pillController,
+                    builder: (context, _) {
+                      final t = disableAnimations ? 1.0 : _pillController.value;
+                      final startCenter = (_fromIndex + 0.5) * itemWidth;
+                      final endCenter = (_toIndex + 0.5) * itemWidth;
+                      final movingRight = endCenter >= startCenter;
+
+                      final startLeft = startCenter - _pillWidth / 2;
+                      final startRight = startCenter + _pillWidth / 2;
+                      final endLeft = endCenter - _pillWidth / 2;
+                      final endRight = endCenter + _pillWidth / 2;
+
+                      // Leading edge arrives faster with elastic overshoot;
+                      // trailing edge follows smoothly to create liquid stretch.
+                      final lead = Curves.easeOutBack.transform(t);
+                      final trail = Curves.easeInOutCubic.transform(t);
+
+                      var left = movingRight
+                          ? lerpDouble(startLeft, endLeft, trail)!
+                          : lerpDouble(startLeft, endLeft, lead)!;
+                      var right = movingRight
+                          ? lerpDouble(startRight, endRight, lead)!
+                          : lerpDouble(startRight, endRight, trail)!;
+
+                      // Keep multi-tab stretch sleek and compact (max ~1.65x pill width).
+                      const maxStretchWidth = _pillWidth * 1.65;
+                      if (right - left > maxStretchWidth) {
+                        if (movingRight) {
+                          left = right - maxStretchWidth;
+                        } else {
+                          right = left + maxStretchWidth;
+                        }
+                      }
+
+                      final width = (right - left).clamp(
+                        _pillWidth * 0.88,
+                        constraints.maxWidth,
+                      );
+                      final clampedLeft =
+                          left.clamp(4.0, constraints.maxWidth - width - 4.0);
+
+                      // Subtle vertical squash while stretched in flight.
+                      final extraRatio =
+                          ((width - _pillWidth) / _pillWidth).clamp(0.0, 0.65);
+                      final height = _pillHeight * (1.0 - extraRatio * 0.14);
+                      final top = 12.0 + (_pillHeight - height) / 2;
+
+                      return Positioned(
+                        left: clampedLeft,
+                        top: top,
+                        width: width,
+                        height: height,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(height / 2),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  // Interactive tab items rendered cleanly above the sliding pill
+                  Row(
+                    children: [
+                      for (var i = 0; i < count; i++)
+                        Expanded(
+                          child: _ElasticNavItem(
+                            spec: _kNavItems[i],
+                            selected: i == widget.selectedIndex,
+                            onTap: () => widget.onDestinationSelected(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onDestinationSelected,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.play_circle_outline),
-              selectedIcon: Icon(Icons.play_circle_rounded),
-              label: 'Up Next',
+      ),
+    );
+  }
+}
+
+class _ElasticNavItem extends StatelessWidget {
+  const _ElasticNavItem({
+    required this.spec,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _NavItemSpec spec;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: spec.label,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: InkSparkle.splashFactory,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: 2),
+            SizedBox(
+              height: 32,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, anim) => ScaleTransition(
+                    scale: Tween<double>(begin: 0.80, end: 1.0).animate(
+                      CurvedAnimation(
+                        parent: anim,
+                        curve: Curves.easeOutBack,
+                      ),
+                    ),
+                    child: child,
+                  ),
+                  child: Icon(
+                    selected ? spec.selectedIcon : spec.icon,
+                    key: ValueKey('${spec.label}_$selected'),
+                    size: 24,
+                    color: selected
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore_rounded),
-              label: 'Discover',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Calendar',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.video_library_outlined),
-              selectedIcon: Icon(Icons.video_library_rounded),
-              label: 'Library',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings_rounded),
-              label: 'Settings',
+            const SizedBox(height: 4),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              style: theme.textTheme.labelSmall!.copyWith(
+                color: selected ? colors.onSurface : colors.onSurfaceVariant,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+              child: Text(
+                spec.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Keeps all 5 tab branches alive (preserving scroll & sub-tab state) while
+/// smoothly fading and subtly sliding the active tab into view.
+class _AnimatedBranchStack extends StatefulWidget {
+  const _AnimatedBranchStack({
+    required this.currentIndex,
+    required this.movingRight,
+    required this.children,
+  });
+
+  final int currentIndex;
+  final bool movingRight;
+  final List<Widget> children;
+
+  @override
+  State<_AnimatedBranchStack> createState() => _AnimatedBranchStackState();
+}
+
+class _AnimatedBranchStackState extends State<_AnimatedBranchStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      value: 1.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedBranchStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _controller
+        ..reset()
+        ..forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          _BranchSlot(
+            isActive: i == widget.currentIndex,
+            movingRight: widget.movingRight,
+            disableAnimations: disableAnimations,
+            animation: _controller,
+            child: widget.children[i],
+          ),
+      ],
+    );
+  }
+}
+
+class _BranchSlot extends StatelessWidget {
+  const _BranchSlot({
+    required this.isActive,
+    required this.movingRight,
+    required this.disableAnimations,
+    required this.animation,
+    required this.child,
+  });
+
+  final bool isActive;
+  final bool movingRight;
+  final bool disableAnimations;
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Offstage(
+      offstage: !isActive,
+      child: TickerMode(
+        enabled: isActive,
+        child: (!isActive || disableAnimations)
+            ? child
+            : AnimatedBuilder(
+                animation: animation,
+                builder: (context, child) {
+                  final t = Curves.easeOutCubic.transform(animation.value);
+                  final dx = (1.0 - t) * (movingRight ? 14.0 : -14.0);
+                  return Opacity(
+                    opacity: (0.45 + 0.55 * t).clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(dx, 0),
+                      child: child,
+                    ),
+                  );
+                },
+                child: child,
+              ),
       ),
     );
   }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Clean Material You themed Play + Next emblem -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M312,388 C312,354 348,334 378,351 L584,470 C614,487 614,531 584,548 L378,667 C348,684 312,664 312,630 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M674,348 A38,38 0 0,1 712,386 L712,632 A38,38 0 0,1 674,670 A38,38 0 0,1 636,632 L636,386 A38,38 0 0,1 674,348 Z" />
+</vector>

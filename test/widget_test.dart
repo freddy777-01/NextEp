@@ -2,40 +2,87 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextep/app/app.dart';
+import 'package:nextep/core/backup/backup_providers.dart';
+import 'package:nextep/core/metadata/metadata_providers.dart';
 import 'package:nextep/core/preferences/preferences_provider.dart';
 import 'package:nextep/core/theme/theme_mode_provider.dart';
+import 'package:nextep/features/tracking/data/tracking_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('navigates between tabs and switches persisted theme mode', (
-    tester,
-  ) async {
+  testWidgets(
+      'navigates 5 TV Time-inspired tabs, switches persisted theme in Profile, and opens About',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        child: const NextEpApp(),
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          libraryShowsProvider.overrideWith((ref) => Stream.value(const [])),
+          allTrackedEpisodesProvider
+              .overrideWith((ref) => Stream.value(const [])),
+          backupStatesProvider.overrideWith((ref) => Stream.value(const {})),
+        ],
+        child: const NextEpApp(showSplash: false),
       ),
     );
     await tester.pumpAndSettle();
 
-    // Starts on Up Next tab.
-    expect(find.text('Up Next'), findsWidgets);
+    // Starts on Shows tab with WATCHING | WISHLIST | UPCOMING top tabs.
+    expect(find.text('Shows'), findsWidgets);
+    expect(find.text('WATCHING'), findsOneWidget);
+    expect(find.text('WISHLIST'), findsOneWidget);
+    expect(find.text('UPCOMING'), findsOneWidget);
 
-    // Switch to Settings tab.
-    await tester.tap(find.text('Settings'));
+    // Switch to Movies tab with WISHLIST | WATCHED | UPCOMING top tabs.
+    await tester.tap(find.text('Movies'));
     await tester.pumpAndSettle();
+    expect(find.text('WISHLIST'), findsOneWidget);
+    expect(find.text('WATCHED'), findsOneWidget);
+    expect(find.text('UPCOMING'), findsOneWidget);
 
-    expect(find.text('Theme Mode'), findsOneWidget);
+    // Switch to Calendar tab.
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No upcoming air dates'), findsOneWidget);
 
-    // Select Dark mode and verify MaterialApp updates and persists.
+    // Switch to Profile tab (which hosts stats + settings).
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('My NextEp'), findsOneWidget);
+
+    // Scroll to Dark theme option and switch to Dark.
+    await tester.scrollUntilVisible(
+      find.text('Dark'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 
     final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(materialApp.themeMode, ThemeMode.dark);
     expect(prefs.getString(ThemeModeController.storageKey), 'dark');
+
+    // Open About & Attributions screen and confirm required TMDB notice.
+    await tester.scrollUntilVisible(
+      find.text('About & Attributions'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('About & Attributions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About & Attributions'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Movie Database (TMDB)'), findsOneWidget);
+    expect(
+      find.textContaining('not endorsed or certified by TMDB'),
+      findsOneWidget,
+    );
   });
 }

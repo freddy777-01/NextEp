@@ -29,12 +29,13 @@ class MediaSourceConverter extends TypeConverter<MediaSource, String> {
 
 /// Media category normalized into the local `shows` table.
 enum MediaType {
-  tv('tv'),
-  movie('movie');
+  tv('tv', 'TV Show'),
+  movie('movie', 'Movie');
 
-  const MediaType(this.storageKey);
+  const MediaType(this.storageKey, this.label);
 
   final String storageKey;
+  final String label;
 
   static MediaType fromStorageKey(String key) {
     return MediaType.values.firstWhere(
@@ -56,6 +57,7 @@ class MediaTypeConverter extends TypeConverter<MediaType, String> {
 
 /// User watch status for a show or movie.
 enum ShowStatus {
+  wishlist('wishlist', 'Wishlist'),
   watching('watching', 'Watching'),
   completed('completed', 'Completed'),
   onHold('on_hold', 'On Hold'),
@@ -69,7 +71,7 @@ enum ShowStatus {
   static ShowStatus fromStorageKey(String key) {
     return ShowStatus.values.firstWhere(
       (value) => value.storageKey == key,
-      orElse: () => ShowStatus.watching,
+      orElse: () => ShowStatus.wishlist,
     );
   }
 }
@@ -101,6 +103,19 @@ class Shows extends Table {
   TextColumn get overview => text().withDefault(const Constant(''))();
 
   TextColumn get posterPath => text().nullable()();
+
+  TextColumn get backdropPath => text().nullable()();
+
+  DateTimeColumn get releaseDate => dateTime().nullable()();
+
+  RealColumn get voteAverage => real().nullable()();
+
+  IntColumn get voteCount => integer().withDefault(const Constant(0))();
+
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+
+  /// Comma-separated TMDB genre IDs for local-first taste learning.
+  TextColumn get genreIds => text().withDefault(const Constant(''))();
 
   TextColumn get status => text()
       .map(const ShowStatusConverter())

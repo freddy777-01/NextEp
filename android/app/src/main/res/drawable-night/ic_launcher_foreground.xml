@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Back stacked episode card (tilted -8 deg) -->
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:rotation="-8">
+        <path
+            android:fillColor="#2B3D3A"
+            android:pathData="M388,216 L636,216 A116,116 0 0,1 752,332 L752,580 A116,116 0 0,1 636,696 L388,696 A116,116 0 0,1 272,580 L272,332 A116,116 0 0,1 388,216 Z"
+            android:strokeWidth="6"
+            android:strokeColor="#3E5450" />
+    </group>
+
+    <!-- Front dark pebble episode card -->
+    <path
+        android:fillColor="#222E2C"
+        android:pathData="M376,252 L648,252 A124,124 0 0,1 772,376 L772,648 A124,124 0 0,1 648,772 L376,772 A124,124 0 0,1 252,648 L252,376 A124,124 0 0,1 376,252 Z"
+        android:strokeWidth="8"
+        android:strokeColor="#48615D" />
+
+    <!-- Misty Seafoam Play triangle -->
+    <path
+        android:fillColor="#9BC4BE"
+        android:pathData="M342,408 C342,378 374,360 400,375 L578,478 C604,493 604,531 578,546 L400,649 C374,664 342,646 342,616 Z" />
+
+    <!-- Crisp Mist vertical Next pill bar -->
+    <path
+        android:fillColor="#EAF3F1"
+        android:pathData="M649,370 A33,33 0 0,1 682,403 L682,621 A33,33 0 0,1 649,654 A33,33 0 0,1 616,621 L616,403 A33,33 0 0,1 649,370 Z" />
+</vector>

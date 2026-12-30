@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 
-/// Supported backup providers sharing the `nextep_backup.json` contract.
+/// Supported backup providers sharing the `nextep_backup.nextep` contract.
 enum BackupProviderType {
-  localFile('local_file', 'Local JSON'),
+  localFile('local_file', 'Local .nextep'),
   googleDrive('google_drive', 'Google Drive'),
   dropbox('dropbox', 'Dropbox');
 

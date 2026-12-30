@@ -85,6 +85,78 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _backdropPathMeta = const VerificationMeta(
+    'backdropPath',
+  );
+  @override
+  late final GeneratedColumn<String> backdropPath = GeneratedColumn<String>(
+    'backdrop_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _releaseDateMeta = const VerificationMeta(
+    'releaseDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> releaseDate = GeneratedColumn<DateTime>(
+    'release_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voteAverageMeta = const VerificationMeta(
+    'voteAverage',
+  );
+  @override
+  late final GeneratedColumn<double> voteAverage = GeneratedColumn<double>(
+    'vote_average',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voteCountMeta = const VerificationMeta(
+    'voteCount',
+  );
+  @override
+  late final GeneratedColumn<int> voteCount = GeneratedColumn<int>(
+    'vote_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _genreIdsMeta = const VerificationMeta(
+    'genreIds',
+  );
+  @override
+  late final GeneratedColumn<String> genreIds = GeneratedColumn<String>(
+    'genre_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<ShowStatus, String> status =
       GeneratedColumn<String>(
@@ -115,6 +187,12 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
     title,
     overview,
     posterPath,
+    backdropPath,
+    releaseDate,
+    voteAverage,
+    voteCount,
+    isFavorite,
+    genreIds,
     status,
     lastSyncedAt,
   ];
@@ -162,6 +240,51 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
       context.handle(
         _posterPathMeta,
         posterPath.isAcceptableOrUnknown(data['poster_path']!, _posterPathMeta),
+      );
+    }
+    if (data.containsKey('backdrop_path')) {
+      context.handle(
+        _backdropPathMeta,
+        backdropPath.isAcceptableOrUnknown(
+          data['backdrop_path']!,
+          _backdropPathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('release_date')) {
+      context.handle(
+        _releaseDateMeta,
+        releaseDate.isAcceptableOrUnknown(
+          data['release_date']!,
+          _releaseDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vote_average')) {
+      context.handle(
+        _voteAverageMeta,
+        voteAverage.isAcceptableOrUnknown(
+          data['vote_average']!,
+          _voteAverageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vote_count')) {
+      context.handle(
+        _voteCountMeta,
+        voteCount.isAcceptableOrUnknown(data['vote_count']!, _voteCountMeta),
+      );
+    }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
+    if (data.containsKey('genre_ids')) {
+      context.handle(
+        _genreIdsMeta,
+        genreIds.isAcceptableOrUnknown(data['genre_ids']!, _genreIdsMeta),
       );
     }
     if (data.containsKey('last_synced_at')) {
@@ -218,6 +341,30 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
         DriftSqlType.string,
         data['${effectivePrefix}poster_path'],
       ),
+      backdropPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backdrop_path'],
+      ),
+      releaseDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}release_date'],
+      ),
+      voteAverage: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vote_average'],
+      ),
+      voteCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vote_count'],
+      )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      genreIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genre_ids'],
+      )!,
       status: $ShowsTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -252,6 +399,14 @@ class Show extends DataClass implements Insertable<Show> {
   final String title;
   final String overview;
   final String? posterPath;
+  final String? backdropPath;
+  final DateTime? releaseDate;
+  final double? voteAverage;
+  final int voteCount;
+  final bool isFavorite;
+
+  /// Comma-separated TMDB genre IDs for local-first taste learning.
+  final String genreIds;
   final ShowStatus status;
   final DateTime? lastSyncedAt;
   const Show({
@@ -262,6 +417,12 @@ class Show extends DataClass implements Insertable<Show> {
     required this.title,
     required this.overview,
     this.posterPath,
+    this.backdropPath,
+    this.releaseDate,
+    this.voteAverage,
+    required this.voteCount,
+    required this.isFavorite,
+    required this.genreIds,
     required this.status,
     this.lastSyncedAt,
   });
@@ -285,6 +446,18 @@ class Show extends DataClass implements Insertable<Show> {
     if (!nullToAbsent || posterPath != null) {
       map['poster_path'] = Variable<String>(posterPath);
     }
+    if (!nullToAbsent || backdropPath != null) {
+      map['backdrop_path'] = Variable<String>(backdropPath);
+    }
+    if (!nullToAbsent || releaseDate != null) {
+      map['release_date'] = Variable<DateTime>(releaseDate);
+    }
+    if (!nullToAbsent || voteAverage != null) {
+      map['vote_average'] = Variable<double>(voteAverage);
+    }
+    map['vote_count'] = Variable<int>(voteCount);
+    map['is_favorite'] = Variable<bool>(isFavorite);
+    map['genre_ids'] = Variable<String>(genreIds);
     {
       map['status'] = Variable<String>(
         $ShowsTable.$converterstatus.toSql(status),
@@ -307,6 +480,18 @@ class Show extends DataClass implements Insertable<Show> {
       posterPath: posterPath == null && nullToAbsent
           ? const Value.absent()
           : Value(posterPath),
+      backdropPath: backdropPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backdropPath),
+      releaseDate: releaseDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releaseDate),
+      voteAverage: voteAverage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voteAverage),
+      voteCount: Value(voteCount),
+      isFavorite: Value(isFavorite),
+      genreIds: Value(genreIds),
       status: Value(status),
       lastSyncedAt: lastSyncedAt == null && nullToAbsent
           ? const Value.absent()
@@ -327,6 +512,12 @@ class Show extends DataClass implements Insertable<Show> {
       title: serializer.fromJson<String>(json['title']),
       overview: serializer.fromJson<String>(json['overview']),
       posterPath: serializer.fromJson<String?>(json['posterPath']),
+      backdropPath: serializer.fromJson<String?>(json['backdropPath']),
+      releaseDate: serializer.fromJson<DateTime?>(json['releaseDate']),
+      voteAverage: serializer.fromJson<double?>(json['voteAverage']),
+      voteCount: serializer.fromJson<int>(json['voteCount']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      genreIds: serializer.fromJson<String>(json['genreIds']),
       status: serializer.fromJson<ShowStatus>(json['status']),
       lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
     );
@@ -342,6 +533,12 @@ class Show extends DataClass implements Insertable<Show> {
       'title': serializer.toJson<String>(title),
       'overview': serializer.toJson<String>(overview),
       'posterPath': serializer.toJson<String?>(posterPath),
+      'backdropPath': serializer.toJson<String?>(backdropPath),
+      'releaseDate': serializer.toJson<DateTime?>(releaseDate),
+      'voteAverage': serializer.toJson<double?>(voteAverage),
+      'voteCount': serializer.toJson<int>(voteCount),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
+      'genreIds': serializer.toJson<String>(genreIds),
       'status': serializer.toJson<ShowStatus>(status),
       'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
     };
@@ -355,6 +552,12 @@ class Show extends DataClass implements Insertable<Show> {
     String? title,
     String? overview,
     Value<String?> posterPath = const Value.absent(),
+    Value<String?> backdropPath = const Value.absent(),
+    Value<DateTime?> releaseDate = const Value.absent(),
+    Value<double?> voteAverage = const Value.absent(),
+    int? voteCount,
+    bool? isFavorite,
+    String? genreIds,
     ShowStatus? status,
     Value<DateTime?> lastSyncedAt = const Value.absent(),
   }) => Show(
@@ -365,6 +568,12 @@ class Show extends DataClass implements Insertable<Show> {
     title: title ?? this.title,
     overview: overview ?? this.overview,
     posterPath: posterPath.present ? posterPath.value : this.posterPath,
+    backdropPath: backdropPath.present ? backdropPath.value : this.backdropPath,
+    releaseDate: releaseDate.present ? releaseDate.value : this.releaseDate,
+    voteAverage: voteAverage.present ? voteAverage.value : this.voteAverage,
+    voteCount: voteCount ?? this.voteCount,
+    isFavorite: isFavorite ?? this.isFavorite,
+    genreIds: genreIds ?? this.genreIds,
     status: status ?? this.status,
     lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
   );
@@ -381,6 +590,20 @@ class Show extends DataClass implements Insertable<Show> {
       posterPath: data.posterPath.present
           ? data.posterPath.value
           : this.posterPath,
+      backdropPath: data.backdropPath.present
+          ? data.backdropPath.value
+          : this.backdropPath,
+      releaseDate: data.releaseDate.present
+          ? data.releaseDate.value
+          : this.releaseDate,
+      voteAverage: data.voteAverage.present
+          ? data.voteAverage.value
+          : this.voteAverage,
+      voteCount: data.voteCount.present ? data.voteCount.value : this.voteCount,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
+      genreIds: data.genreIds.present ? data.genreIds.value : this.genreIds,
       status: data.status.present ? data.status.value : this.status,
       lastSyncedAt: data.lastSyncedAt.present
           ? data.lastSyncedAt.value
@@ -398,6 +621,12 @@ class Show extends DataClass implements Insertable<Show> {
           ..write('title: $title, ')
           ..write('overview: $overview, ')
           ..write('posterPath: $posterPath, ')
+          ..write('backdropPath: $backdropPath, ')
+          ..write('releaseDate: $releaseDate, ')
+          ..write('voteAverage: $voteAverage, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('genreIds: $genreIds, ')
           ..write('status: $status, ')
           ..write('lastSyncedAt: $lastSyncedAt')
           ..write(')'))
@@ -413,6 +642,12 @@ class Show extends DataClass implements Insertable<Show> {
     title,
     overview,
     posterPath,
+    backdropPath,
+    releaseDate,
+    voteAverage,
+    voteCount,
+    isFavorite,
+    genreIds,
     status,
     lastSyncedAt,
   );
@@ -427,6 +662,12 @@ class Show extends DataClass implements Insertable<Show> {
           other.title == this.title &&
           other.overview == this.overview &&
           other.posterPath == this.posterPath &&
+          other.backdropPath == this.backdropPath &&
+          other.releaseDate == this.releaseDate &&
+          other.voteAverage == this.voteAverage &&
+          other.voteCount == this.voteCount &&
+          other.isFavorite == this.isFavorite &&
+          other.genreIds == this.genreIds &&
           other.status == this.status &&
           other.lastSyncedAt == this.lastSyncedAt);
 }
@@ -439,6 +680,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
   final Value<String> title;
   final Value<String> overview;
   final Value<String?> posterPath;
+  final Value<String?> backdropPath;
+  final Value<DateTime?> releaseDate;
+  final Value<double?> voteAverage;
+  final Value<int> voteCount;
+  final Value<bool> isFavorite;
+  final Value<String> genreIds;
   final Value<ShowStatus> status;
   final Value<DateTime?> lastSyncedAt;
   const ShowsCompanion({
@@ -449,6 +696,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     this.title = const Value.absent(),
     this.overview = const Value.absent(),
     this.posterPath = const Value.absent(),
+    this.backdropPath = const Value.absent(),
+    this.releaseDate = const Value.absent(),
+    this.voteAverage = const Value.absent(),
+    this.voteCount = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.genreIds = const Value.absent(),
     this.status = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
   });
@@ -460,6 +713,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     required String title,
     this.overview = const Value.absent(),
     this.posterPath = const Value.absent(),
+    this.backdropPath = const Value.absent(),
+    this.releaseDate = const Value.absent(),
+    this.voteAverage = const Value.absent(),
+    this.voteCount = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.genreIds = const Value.absent(),
     this.status = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
   }) : source = Value(source),
@@ -473,6 +732,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     Expression<String>? title,
     Expression<String>? overview,
     Expression<String>? posterPath,
+    Expression<String>? backdropPath,
+    Expression<DateTime>? releaseDate,
+    Expression<double>? voteAverage,
+    Expression<int>? voteCount,
+    Expression<bool>? isFavorite,
+    Expression<String>? genreIds,
     Expression<String>? status,
     Expression<DateTime>? lastSyncedAt,
   }) {
@@ -484,6 +749,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
       if (title != null) 'title': title,
       if (overview != null) 'overview': overview,
       if (posterPath != null) 'poster_path': posterPath,
+      if (backdropPath != null) 'backdrop_path': backdropPath,
+      if (releaseDate != null) 'release_date': releaseDate,
+      if (voteAverage != null) 'vote_average': voteAverage,
+      if (voteCount != null) 'vote_count': voteCount,
+      if (isFavorite != null) 'is_favorite': isFavorite,
+      if (genreIds != null) 'genre_ids': genreIds,
       if (status != null) 'status': status,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
     });
@@ -497,6 +768,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     Value<String>? title,
     Value<String>? overview,
     Value<String?>? posterPath,
+    Value<String?>? backdropPath,
+    Value<DateTime?>? releaseDate,
+    Value<double?>? voteAverage,
+    Value<int>? voteCount,
+    Value<bool>? isFavorite,
+    Value<String>? genreIds,
     Value<ShowStatus>? status,
     Value<DateTime?>? lastSyncedAt,
   }) {
@@ -508,6 +785,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
       title: title ?? this.title,
       overview: overview ?? this.overview,
       posterPath: posterPath ?? this.posterPath,
+      backdropPath: backdropPath ?? this.backdropPath,
+      releaseDate: releaseDate ?? this.releaseDate,
+      voteAverage: voteAverage ?? this.voteAverage,
+      voteCount: voteCount ?? this.voteCount,
+      isFavorite: isFavorite ?? this.isFavorite,
+      genreIds: genreIds ?? this.genreIds,
       status: status ?? this.status,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
     );
@@ -541,6 +824,24 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     if (posterPath.present) {
       map['poster_path'] = Variable<String>(posterPath.value);
     }
+    if (backdropPath.present) {
+      map['backdrop_path'] = Variable<String>(backdropPath.value);
+    }
+    if (releaseDate.present) {
+      map['release_date'] = Variable<DateTime>(releaseDate.value);
+    }
+    if (voteAverage.present) {
+      map['vote_average'] = Variable<double>(voteAverage.value);
+    }
+    if (voteCount.present) {
+      map['vote_count'] = Variable<int>(voteCount.value);
+    }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
+    if (genreIds.present) {
+      map['genre_ids'] = Variable<String>(genreIds.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(
         $ShowsTable.$converterstatus.toSql(status.value),
@@ -562,6 +863,12 @@ class ShowsCompanion extends UpdateCompanion<Show> {
           ..write('title: $title, ')
           ..write('overview: $overview, ')
           ..write('posterPath: $posterPath, ')
+          ..write('backdropPath: $backdropPath, ')
+          ..write('releaseDate: $releaseDate, ')
+          ..write('voteAverage: $voteAverage, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('genreIds: $genreIds, ')
           ..write('status: $status, ')
           ..write('lastSyncedAt: $lastSyncedAt')
           ..write(')'))
@@ -1440,12 +1747,340 @@ class BackupStatesCompanion extends UpdateCompanion<BackupStateEntry> {
   }
 }
 
+class $CatalogCacheEntriesTable extends CatalogCacheEntries
+    with TableInfo<$CatalogCacheEntriesTable, CatalogCacheEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CatalogCacheEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
+    'cacheKey',
+  );
+  @override
+  late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
+    'cache_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cacheKey,
+    payloadJson,
+    cachedAt,
+    expiresAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'catalog_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CatalogCacheEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('cache_key')) {
+      context.handle(
+        _cacheKeyMeta,
+        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cacheKeyMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiresAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cacheKey};
+  @override
+  CatalogCacheEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CatalogCacheEntry(
+      cacheKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cache_key'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CatalogCacheEntriesTable createAlias(String alias) {
+    return $CatalogCacheEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class CatalogCacheEntry extends DataClass
+    implements Insertable<CatalogCacheEntry> {
+  final String cacheKey;
+  final String payloadJson;
+  final DateTime cachedAt;
+  final DateTime expiresAt;
+  const CatalogCacheEntry({
+    required this.cacheKey,
+    required this.payloadJson,
+    required this.cachedAt,
+    required this.expiresAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cache_key'] = Variable<String>(cacheKey);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    map['expires_at'] = Variable<DateTime>(expiresAt);
+    return map;
+  }
+
+  CatalogCacheEntriesCompanion toCompanion(bool nullToAbsent) {
+    return CatalogCacheEntriesCompanion(
+      cacheKey: Value(cacheKey),
+      payloadJson: Value(payloadJson),
+      cachedAt: Value(cachedAt),
+      expiresAt: Value(expiresAt),
+    );
+  }
+
+  factory CatalogCacheEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CatalogCacheEntry(
+      cacheKey: serializer.fromJson<String>(json['cacheKey']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+      expiresAt: serializer.fromJson<DateTime>(json['expiresAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cacheKey': serializer.toJson<String>(cacheKey),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+      'expiresAt': serializer.toJson<DateTime>(expiresAt),
+    };
+  }
+
+  CatalogCacheEntry copyWith({
+    String? cacheKey,
+    String? payloadJson,
+    DateTime? cachedAt,
+    DateTime? expiresAt,
+  }) => CatalogCacheEntry(
+    cacheKey: cacheKey ?? this.cacheKey,
+    payloadJson: payloadJson ?? this.payloadJson,
+    cachedAt: cachedAt ?? this.cachedAt,
+    expiresAt: expiresAt ?? this.expiresAt,
+  );
+  CatalogCacheEntry copyWithCompanion(CatalogCacheEntriesCompanion data) {
+    return CatalogCacheEntry(
+      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogCacheEntry(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('expiresAt: $expiresAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(cacheKey, payloadJson, cachedAt, expiresAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CatalogCacheEntry &&
+          other.cacheKey == this.cacheKey &&
+          other.payloadJson == this.payloadJson &&
+          other.cachedAt == this.cachedAt &&
+          other.expiresAt == this.expiresAt);
+}
+
+class CatalogCacheEntriesCompanion extends UpdateCompanion<CatalogCacheEntry> {
+  final Value<String> cacheKey;
+  final Value<String> payloadJson;
+  final Value<DateTime> cachedAt;
+  final Value<DateTime> expiresAt;
+  final Value<int> rowid;
+  const CatalogCacheEntriesCompanion({
+    this.cacheKey = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CatalogCacheEntriesCompanion.insert({
+    required String cacheKey,
+    required String payloadJson,
+    required DateTime cachedAt,
+    required DateTime expiresAt,
+    this.rowid = const Value.absent(),
+  }) : cacheKey = Value(cacheKey),
+       payloadJson = Value(payloadJson),
+       cachedAt = Value(cachedAt),
+       expiresAt = Value(expiresAt);
+  static Insertable<CatalogCacheEntry> custom({
+    Expression<String>? cacheKey,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? cachedAt,
+    Expression<DateTime>? expiresAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cacheKey != null) 'cache_key': cacheKey,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CatalogCacheEntriesCompanion copyWith({
+    Value<String>? cacheKey,
+    Value<String>? payloadJson,
+    Value<DateTime>? cachedAt,
+    Value<DateTime>? expiresAt,
+    Value<int>? rowid,
+  }) {
+    return CatalogCacheEntriesCompanion(
+      cacheKey: cacheKey ?? this.cacheKey,
+      payloadJson: payloadJson ?? this.payloadJson,
+      cachedAt: cachedAt ?? this.cachedAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cacheKey.present) {
+      map['cache_key'] = Variable<String>(cacheKey.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogCacheEntriesCompanion(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ShowsTable shows = $ShowsTable(this);
   late final $EpisodesTable episodes = $EpisodesTable(this);
   late final $BackupStatesTable backupStates = $BackupStatesTable(this);
+  late final $CatalogCacheEntriesTable catalogCacheEntries =
+      $CatalogCacheEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1454,6 +2089,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     shows,
     episodes,
     backupStates,
+    catalogCacheEntries,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1476,6 +2112,12 @@ typedef $$ShowsTableCreateCompanionBuilder =
       required String title,
       Value<String> overview,
       Value<String?> posterPath,
+      Value<String?> backdropPath,
+      Value<DateTime?> releaseDate,
+      Value<double?> voteAverage,
+      Value<int> voteCount,
+      Value<bool> isFavorite,
+      Value<String> genreIds,
       Value<ShowStatus> status,
       Value<DateTime?> lastSyncedAt,
     });
@@ -1488,6 +2130,12 @@ typedef $$ShowsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> overview,
       Value<String?> posterPath,
+      Value<String?> backdropPath,
+      Value<DateTime?> releaseDate,
+      Value<double?> voteAverage,
+      Value<int> voteCount,
+      Value<bool> isFavorite,
+      Value<String> genreIds,
       Value<ShowStatus> status,
       Value<DateTime?> lastSyncedAt,
     });
@@ -1557,6 +2205,36 @@ class $$ShowsTableFilterComposer extends Composer<_$AppDatabase, $ShowsTable> {
 
   ColumnFilters<String> get posterPath => $composableBuilder(
     column: $table.posterPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backdropPath => $composableBuilder(
+    column: $table.backdropPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get releaseDate => $composableBuilder(
+    column: $table.releaseDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genreIds => $composableBuilder(
+    column: $table.genreIds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1641,6 +2319,36 @@ class $$ShowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get backdropPath => $composableBuilder(
+    column: $table.backdropPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get releaseDate => $composableBuilder(
+    column: $table.releaseDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genreIds => $composableBuilder(
+    column: $table.genreIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -1685,6 +2393,32 @@ class $$ShowsTableAnnotationComposer
     column: $table.posterPath,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get backdropPath => $composableBuilder(
+    column: $table.backdropPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get releaseDate => $composableBuilder(
+    column: $table.releaseDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get voteCount =>
+      $composableBuilder(column: $table.voteCount, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get genreIds =>
+      $composableBuilder(column: $table.genreIds, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<ShowStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -1755,6 +2489,12 @@ class $$ShowsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> overview = const Value.absent(),
                 Value<String?> posterPath = const Value.absent(),
+                Value<String?> backdropPath = const Value.absent(),
+                Value<DateTime?> releaseDate = const Value.absent(),
+                Value<double?> voteAverage = const Value.absent(),
+                Value<int> voteCount = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<String> genreIds = const Value.absent(),
                 Value<ShowStatus> status = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
               }) => ShowsCompanion(
@@ -1765,6 +2505,12 @@ class $$ShowsTableTableManager
                 title: title,
                 overview: overview,
                 posterPath: posterPath,
+                backdropPath: backdropPath,
+                releaseDate: releaseDate,
+                voteAverage: voteAverage,
+                voteCount: voteCount,
+                isFavorite: isFavorite,
+                genreIds: genreIds,
                 status: status,
                 lastSyncedAt: lastSyncedAt,
               ),
@@ -1777,6 +2523,12 @@ class $$ShowsTableTableManager
                 required String title,
                 Value<String> overview = const Value.absent(),
                 Value<String?> posterPath = const Value.absent(),
+                Value<String?> backdropPath = const Value.absent(),
+                Value<DateTime?> releaseDate = const Value.absent(),
+                Value<double?> voteAverage = const Value.absent(),
+                Value<int> voteCount = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<String> genreIds = const Value.absent(),
                 Value<ShowStatus> status = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
               }) => ShowsCompanion.insert(
@@ -1787,6 +2539,12 @@ class $$ShowsTableTableManager
                 title: title,
                 overview: overview,
                 posterPath: posterPath,
+                backdropPath: backdropPath,
+                releaseDate: releaseDate,
+                voteAverage: voteAverage,
+                voteCount: voteCount,
+                isFavorite: isFavorite,
+                genreIds: genreIds,
                 status: status,
                 lastSyncedAt: lastSyncedAt,
               ),
@@ -2412,6 +3170,216 @@ typedef $$BackupStatesTableProcessedTableManager =
       BackupStateEntry,
       PrefetchHooks Function()
     >;
+typedef $$CatalogCacheEntriesTableCreateCompanionBuilder =
+    CatalogCacheEntriesCompanion Function({
+      required String cacheKey,
+      required String payloadJson,
+      required DateTime cachedAt,
+      required DateTime expiresAt,
+      Value<int> rowid,
+    });
+typedef $$CatalogCacheEntriesTableUpdateCompanionBuilder =
+    CatalogCacheEntriesCompanion Function({
+      Value<String> cacheKey,
+      Value<String> payloadJson,
+      Value<DateTime> cachedAt,
+      Value<DateTime> expiresAt,
+      Value<int> rowid,
+    });
+
+class $$CatalogCacheEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CatalogCacheEntriesTable> {
+  $$CatalogCacheEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CatalogCacheEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CatalogCacheEntriesTable> {
+  $$CatalogCacheEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CatalogCacheEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CatalogCacheEntriesTable> {
+  $$CatalogCacheEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+}
+
+class $$CatalogCacheEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CatalogCacheEntriesTable,
+          CatalogCacheEntry,
+          $$CatalogCacheEntriesTableFilterComposer,
+          $$CatalogCacheEntriesTableOrderingComposer,
+          $$CatalogCacheEntriesTableAnnotationComposer,
+          $$CatalogCacheEntriesTableCreateCompanionBuilder,
+          $$CatalogCacheEntriesTableUpdateCompanionBuilder,
+          (
+            CatalogCacheEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $CatalogCacheEntriesTable,
+              CatalogCacheEntry
+            >,
+          ),
+          CatalogCacheEntry,
+          PrefetchHooks Function()
+        > {
+  $$CatalogCacheEntriesTableTableManager(
+    _$AppDatabase db,
+    $CatalogCacheEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CatalogCacheEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CatalogCacheEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CatalogCacheEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> cacheKey = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<DateTime> expiresAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CatalogCacheEntriesCompanion(
+                cacheKey: cacheKey,
+                payloadJson: payloadJson,
+                cachedAt: cachedAt,
+                expiresAt: expiresAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cacheKey,
+                required String payloadJson,
+                required DateTime cachedAt,
+                required DateTime expiresAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CatalogCacheEntriesCompanion.insert(
+                cacheKey: cacheKey,
+                payloadJson: payloadJson,
+                cachedAt: cachedAt,
+                expiresAt: expiresAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CatalogCacheEntriesTable, CatalogCacheEntry>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CatalogCacheEntriesTable,
+                    CatalogCacheEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CatalogCacheEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CatalogCacheEntriesTable,
+      CatalogCacheEntry,
+      $$CatalogCacheEntriesTableFilterComposer,
+      $$CatalogCacheEntriesTableOrderingComposer,
+      $$CatalogCacheEntriesTableAnnotationComposer,
+      $$CatalogCacheEntriesTableCreateCompanionBuilder,
+      $$CatalogCacheEntriesTableUpdateCompanionBuilder,
+      (
+        CatalogCacheEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $CatalogCacheEntriesTable,
+          CatalogCacheEntry
+        >,
+      ),
+      CatalogCacheEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2422,4 +3390,6 @@ class $AppDatabaseManager {
       $$EpisodesTableTableManager(_db, _db.episodes);
   $$BackupStatesTableTableManager get backupStates =>
       $$BackupStatesTableTableManager(_db, _db.backupStates);
+  $$CatalogCacheEntriesTableTableManager get catalogCacheEntries =>
+      $$CatalogCacheEntriesTableTableManager(_db, _db.catalogCacheEntries);
 }

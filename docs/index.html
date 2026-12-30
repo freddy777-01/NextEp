@@ -26,6 +26,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
+        <a href="#download">Download</a>
         <a href="#features">Features</a>
         <a href="#backups">Backups</a>
         <a href="#attributions">Attributions</a>
@@ -46,12 +47,49 @@
 
         <div class="hero-actions">
           <p class="hero-copy">
-            <strong>NextEp</strong> is a calm, local-first TV show and movie tracker built with Flutter. Keep your watch history fast, private, and available offline—with portable JSON backups stored only where you choose.
+            <strong>NextEp</strong> by <strong>FEMAG</strong> is a calm, local-first TV show and movie tracker built with Flutter. Keep your watch history fast, private, and available offline—with encrypted <code>.nextep</code> backups stored only where you choose.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/freddy777-01/NextEp" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+            <a class="btn btn-primary" href="https://github.com/freddy777-01/NextEp/releases/latest" target="_blank" rel="noopener noreferrer">Download Android APK</a>
+            <a class="btn btn-secondary" href="https://github.com/freddy777-01/NextEp" target="_blank" rel="noopener noreferrer">View on GitHub</a>
             <a class="btn btn-secondary" href="privacy.html">Privacy Policy</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <p class="section-label">Get NextEp</p>
+        <h2 class="section-title">Download &amp; stay updated effortlessly</h2>
+        <p class="section-lead">
+          Install directly from GitHub Releases for built-in update checks, or track releases with Obtainium and third-party Android stores.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <span class="card-badge">Direct APK</span>
+            <h3>GitHub Releases</h3>
+            <p>
+              Download the latest signed <code>direct</code> APK from GitHub. NextEp automatically detects new releases, verifies SHA-256 checksums, and installs updates in place while preserving all local watch history.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Open Updater</span>
+            <h3>Obtainium Ready</h3>
+            <p>
+              Already use <strong>Obtainium</strong>? Add <code>https://github.com/freddy777-01/NextEp</code> to receive automatic signed release updates straight from GitHub.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Android Stores</span>
+            <h3>Store-Compliant Builds</h3>
+            <p>
+              FEMAG also publishes dedicated <code>store</code> builds signed with the same <code>com.femag.nextep</code> identity for alternative Android app stores and Google Play.
+            </p>
+          </article>
         </div>
       </div>
     </section>
@@ -97,7 +135,7 @@
         <p class="section-label">Zero Lock-In</p>
         <h2 class="section-title">One portable backup format you control</h2>
         <p class="section-lead">
-          NextEp has no central backend server and never locks your watch history behind a proprietary account. Every backup uses the same open, versioned <code>nextep_backup.json</code> file.
+          NextEp has no central backend server and never locks your watch history behind a proprietary account. Every backup uses the same versioned <code>nextep_backup.nextep</code> container with optional zero-knowledge AES-256-GCM passphrase encryption.
         </p>
 
         <div class="grid">
@@ -110,13 +148,13 @@
           <article class="card">
             <span class="card-badge">Cloud Option 2</span>
             <h3>Dropbox (App Folder)</h3>
-            <p>Optional scoped sync to <code>/Apps/NextEp/nextep_backup.json</code> using secure PKCE OAuth.</p>
+            <p>Optional scoped sync to <code>/Apps/NextEp/nextep_backup.nextep</code> using secure PKCE OAuth.</p>
           </article>
 
           <article class="card">
             <span class="card-badge">Offline</span>
-            <h3>Local JSON Export &amp; Import</h3>
-            <p>Save or restore your entire watchlist directly through your device's file picker—100% offline.</p>
+            <h3>Local .nextep Export &amp; Import</h3>
+            <p>Save or restore your entire watchlist directly through your device's file picker—100% offline with Merge or Replace conflict preview.</p>
           </article>
         </div>
       </div>

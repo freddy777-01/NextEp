@@ -1,0 +1,10 @@
+# Copy this file to `android/key.properties` (gitignored) to sign release builds
+# with your FEMAG NextEp release keystore.
+#
+# Generate a dedicated release keystore once (keep backed up safely offline!):
+#   keytool -genkey -v -keystore nextep-release.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias nextep -dname "CN=NextEp, OU=Mobile, O=FEMAG, L=City, S=State, C=US"
+#
+storePassword=CHANGE_ME_STORE_PASSWORD
+keyPassword=CHANGE_ME_KEY_PASSWORD
+keyAlias=nextep
+storeFile=C:/Users/USER/femag-keys/nextep-release.jks
