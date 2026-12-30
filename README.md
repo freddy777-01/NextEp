@@ -18,7 +18,7 @@
 
 **NextEp** is a TV Time–inspired mobile application built with **Flutter** for Android and iOS. All watch history, episode progress, and cached metadata live locally on your device first, with optional user-owned backups (`nextep_backup.json`) across **Google Drive (`appDataFolder`)**, **Dropbox (App Folder)**, or **local JSON export/import**.
 
-## Planned Features
+## Features
 
 - **Up Next Queue** — Unwatched aired episodes, 1-tap episode check-offs, and season completion progress bars.
 - **Discover** — Search TV shows and movies via TMDB / TheTVDB v4, inspect seasons and episodes, and add titles to your library.
@@ -92,14 +92,6 @@ lib/
     theme/                # Misty Seafoam & Pebble Gray Light/Dark Material 3 theme
   features/               # Feature modules: shell, up_next, discover, calendar, library, settings
 ```
-
-## Roadmap
-
-- [x] **Phase 1 — Foundation &amp; Theme:** Flutter project, Riverpod, GoRouter 5-tab shell, Drift schema, Misty Seafoam Light/Dark theme + persistence, and `--dart-define` config.
-- [ ] **Phase 2 — Metadata Layer &amp; Local Cache:** TMDB / TheTVDB API clients, `MetadataRepository`, normalized caching, and About &amp; Attributions screen.
-- [ ] **Phase 3 — Core Screens:** Up Next, Discover, Calendar, Library, and Settings UI.
-- [ ] **Phase 4 — Shared Backup Engine:** Local JSON, Google Drive (`appDataFolder`), Dropbox App Folder, and conflict-safe restore flow.
-- [ ] **Phase 5 — QA &amp; Play Store Release:** Offline/migration testing, Privacy Policy, and Play Store Data Safety release.
 
 ## Attributions
 
