@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NextEp by FEMAG — Local-First TV Show &amp; Movie Tracker</title>
+  <meta name="description" content="NextEp by FEMAG is a local-first TV show and movie tracker for Android and iOS with offline episode tracking and portable Google Drive, Dropbox, and JSON backups.">
+  <meta property="og:title" content="NextEp by FEMAG">
+  <meta property="og:description" content="Track every episode &amp; movie. Local-first, offline-ready, with backups you own.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://freddy777-01.github.io/NextEp/">
+  <meta property="og:image" content="https://freddy777-01.github.io/NextEp/assets/banner-dark.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <img class="brand-logo theme-light-only" src="assets/logo-light.svg" alt="NextEp logo">
+        <img class="brand-logo theme-dark-only" src="assets/logo-dark.svg" alt="NextEp logo">
+        <span>NextEp</span>
+        <span class="brand-sub">By FEMAG</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#backups">Backups</a>
+        <a href="#attributions">Attributions</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/freddy777-01/NextEp" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="banner-frame">
+          <img class="theme-light-only" src="assets/banner-light.png" width="1280" height="640" alt="NextEp by FEMAG — Track every episode and movie. Local-first. Zero lock-in.">
+          <img class="theme-dark-only" src="assets/banner-dark.png" width="1280" height="640" alt="NextEp by FEMAG — Track every episode and movie. Local-first. Zero lock-in.">
+        </div>
+
+        <div class="hero-actions">
+          <p class="hero-copy">
+            <strong>NextEp</strong> is a calm, local-first TV show and movie tracker built with Flutter. Keep your watch history fast, private, and available offline—with portable JSON backups stored only where you choose.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/freddy777-01/NextEp" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+            <a class="btn btn-secondary" href="privacy.html">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <p class="section-label">Core Experience</p>
+        <h2 class="section-title">Everything you need to stay caught up</h2>
+        <p class="section-lead">
+          Designed around the Misty Seafoam &amp; Pebble Gray palette in Light, Dark, and System modes so checking off episodes feels effortless day or night.
+        </p>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <span class="card-badge">Up Next</span>
+            <h3>One-Tap Episode Check-Offs</h3>
+            <p>See every unwatched aired episode in one focused queue with season completion bars and instant offline updates.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Discover</span>
+            <h3>TV Shows &amp; Movies</h3>
+            <p>Search series and films, browse seasons and episode guides, and add titles directly into your local watchlist.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Calendar</span>
+            <h3>Offline Release Schedule</h3>
+            <p>Upcoming episode air dates grouped cleanly by day—cached on your device so you can check what airs tonight without a connection.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Library</span>
+            <h3>Status Filters &amp; Search</h3>
+            <p>Organize your entire catalog across Watching, Completed, On Hold, and Dropped with instant local filtering.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="backups">
+      <div class="container">
+        <p class="section-label">Zero Lock-In</p>
+        <h2 class="section-title">One portable backup format you control</h2>
+        <p class="section-lead">
+          NextEp has no central backend server and never locks your watch history behind a proprietary account. Every backup uses the same open, versioned <code>nextep_backup.json</code> file.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <span class="card-badge">Cloud Option 1</span>
+            <h3>Google Drive (App Data)</h3>
+            <p>Optional hidden backup stored privately in your own Google Drive <code>appDataFolder</code>—never shared with FEMAG.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Cloud Option 2</span>
+            <h3>Dropbox (App Folder)</h3>
+            <p>Optional scoped sync to <code>/Apps/NextEp/nextep_backup.json</code> using secure PKCE OAuth.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-badge">Offline</span>
+            <h3>Local JSON Export &amp; Import</h3>
+            <p>Save or restore your entire watchlist directly through your device's file picker—100% offline.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="attributions">
+      <div class="container">
+        <p class="section-label">Metadata Credits</p>
+        <h2 class="section-title">Powered by open entertainment databases</h2>
+        <div class="notice-card">
+          <h3>TMDB &amp; TheTVDB Attribution</h3>
+          <p>
+            NextEp retrieves TV show and movie metadata—such as titles, posters, overviews, seasons, episodes, and air dates—from
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> and
+            <a href="https://thetvdb.com/" target="_blank" rel="noopener noreferrer">TheTVDB</a>.
+          </p>
+          <p>
+            This product uses the TMDB API but is not endorsed or certified by TMDB. Metadata and artwork remain the property of their respective providers and contributors.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 FEMAG &middot; NextEp</span>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/freddy777-01/NextEp" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/freddy777-01/NextEp/issues" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const stored = localStorage.getItem('nextep_site_theme');
+      if (stored === 'light' || stored === 'dark') {
+        root.setAttribute('data-theme', stored);
+      }
+
+      function currentEffectiveTheme() {
+        const attr = root.getAttribute('data-theme');
+        if (attr === 'light' || attr === 'dark') return attr;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function syncLabel() {
+        btn.textContent = currentEffectiveTheme() === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+
+      btn.addEventListener('click', function () {
+        const next = currentEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('nextep_site_theme', next);
+        syncLabel();
+      });
+
+      syncLabel();
+    })();
+  </script>
+</body>
+</html>
