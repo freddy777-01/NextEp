@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <radialGradient id="bgLight" cx="76%" cy="35%" r="76%">
+      <stop offset="0%" stop-color="#E4F0EE"/>
+      <stop offset="52%" stop-color="#F2F7F6"/>
+      <stop offset="100%" stop-color="#F6F9F8"/>
+    </radialGradient>
+    <radialGradient id="glowLight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7DA8A2" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7DA8A2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="playGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BC4BE"/>
+      <stop offset="100%" stop-color="#6B9892"/>
+    </linearGradient>
+    <linearGradient id="barGradLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#283A38"/>
+      <stop offset="100%" stop-color="#182120"/>
+    </linearGradient>
+    <linearGradient id="poster1Light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BC4BE"/>
+      <stop offset="100%" stop-color="#6B9892"/>
+    </linearGradient>
+    <linearGradient id="poster2Light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DA8A2"/>
+      <stop offset="100%" stop-color="#4F7772"/>
+    </linearGradient>
+    <linearGradient id="poster3Light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B7D5D0"/>
+      <stop offset="100%" stop-color="#7DA8A2"/>
+    </linearGradient>
+    <pattern id="dotGridLight" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#7DA8A2" fill-opacity="0.18"/>
+    </pattern>
+    <filter id="cardDropLight" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#182120" flood-opacity="0.09"/>
+    </filter>
+    <filter id="iconDropLight" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#182120" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+
+  <!-- Base background -->
+  <rect width="1280" height="640" fill="url(#bgLight)"/>
+  <rect width="1280" height="640" fill="url(#dotGridLight)"/>
+
+  <!-- Ambient Seafoam radial glow behind preview stack -->
+  <ellipse cx="970" cy="320" rx="340" ry="270" fill="url(#glowLight)"/>
+
+  <!-- Left column: Brand Identity -->
+  <g transform="translate(88, 128)">
+    <!-- Concept A Light Mini App Icon -->
+    <g filter="url(#iconDropLight)">
+      <rect x="0" y="0" width="96" height="96" rx="24" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="2"/>
+      <!-- Play triangle -->
+      <path d="M 27 32 C 27 27, 32 24, 37 26.5 L 62 41 C 66.5 43.5, 66.5 50.5, 62 53 L 37 67.5 C 32 70, 27 67, 27 62 Z"
+            transform="translate(0, 1)" fill="url(#playGradLight)"/>
+      <!-- Next pill bar -->
+      <rect x="68" y="26" width="10.5" height="44" rx="5.25" fill="url(#barGradLight)"/>
+    </g>
+
+    <!-- FEMAG subtle badge -->
+    <g transform="translate(120, 10)">
+      <rect x="0" y="0" width="104" height="28" rx="14" fill="#EAF3F1" stroke="#D0DCD9" stroke-width="1.5"/>
+      <text x="52" y="18.5" text-anchor="middle"
+            font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+            font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#4E7771">BY FEMAG</text>
+    </g>
+
+    <!-- App Name Wordmark -->
+    <text x="120" y="88"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+          font-size="56" font-weight="700" letter-spacing="-1.4" fill="#182120">NextEp</text>
+
+    <!-- Headline -->
+    <text x="0" y="176"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+          font-size="34" font-weight="600" letter-spacing="-0.6" fill="#182120">Track every episode &amp; movie.</text>
+    <text x="0" y="220"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+          font-size="34" font-weight="600" letter-spacing="-0.6" fill="#5A8680">Local-first. Zero lock-in.</text>
+
+    <!-- Subtext -->
+    <text x="0" y="274"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+          font-size="18" font-weight="400" fill="#5A6B68">One-tap check-offs, offline release calendar, and portable</text>
+    <text x="0" y="302"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
+          font-size="18" font-weight="400" fill="#5A6B68">JSON backups to Google Drive, Dropbox, or your device.</text>
+
+    <!-- Feature Chips -->
+    <g transform="translate(0, 344)">
+      <rect x="0" y="0" width="128" height="38" rx="19" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <circle cx="20" cy="19" r="4.5" fill="#7DA8A2"/>
+      <text x="34" y="24" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+            font-size="14" font-weight="600" fill="#182120">Offline-First</text>
+
+      <rect x="142" y="0" width="136" height="38" rx="19" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <circle cx="162" cy="19" r="4.5" fill="#7DA8A2"/>
+      <text x="176" y="24" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+            font-size="14" font-weight="600" fill="#182120">TV &amp; Movies</text>
+
+      <rect x="292" y="0" width="154" height="38" rx="19" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <circle cx="312" cy="19" r="4.5" fill="#7DA8A2"/>
+      <text x="326" y="24" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+            font-size="14" font-weight="600" fill="#182120">Own Your Data</text>
+    </g>
+  </g>
+
+  <!-- Right column: Stylized Up Next Episode Cards Stack -->
+  <g transform="translate(744, 108)">
+    <text x="12" y="22"
+          font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+          font-size="13" font-weight="700" letter-spacing="1.8" fill="#5A8680">UP NEXT QUEUE</text>
+
+    <!-- Card 1 (Active Hero Card) -->
+    <g transform="translate(0, 40)" filter="url(#cardDropLight)">
+      <rect x="0" y="0" width="448" height="126" rx="22" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <rect x="16" y="16" width="66" height="94" rx="12" fill="url(#poster1Light)"/>
+      <path d="M 41 53 L 58 63 L 41 73 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+      <rect x="100" y="20" width="76" height="22" rx="11" fill="#EAF3F1"/>
+      <text x="138" y="35" text-anchor="middle"
+            font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#4E7771">S02 • E07</text>
+      <text x="100" y="66"
+            font-family="'Segoe UI', sans-serif" font-size="19" font-weight="600" fill="#182120">Severance</text>
+      <text x="100" y="88"
+            font-family="'Segoe UI', sans-serif" font-size="13.5" fill="#5A6B68">Chikhai Bardo • 50m</text>
+      <rect x="100" y="102" width="256" height="6" rx="3" fill="#EAF3F1"/>
+      <rect x="100" y="102" width="184" height="6" rx="3" fill="#7DA8A2"/>
+      <circle cx="404" cy="63" r="22" fill="#EAF3F1" stroke="#7DA8A2" stroke-width="2"/>
+      <path d="M 395 63 L 401 69 L 414 56" fill="none" stroke="#182120" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Card 2 -->
+    <g transform="translate(18, 184)" filter="url(#cardDropLight)">
+      <rect x="0" y="0" width="430" height="118" rx="22" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <rect x="16" y="16" width="62" height="86" rx="12" fill="url(#poster2Light)"/>
+      <path d="M 39 50 L 55 59 L 39 68 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+      <rect x="96" y="19" width="76" height="22" rx="11" fill="#EAF3F1"/>
+      <text x="134" y="34" text-anchor="middle"
+            font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#4E7771">S03 • E04</text>
+      <text x="96" y="63"
+            font-family="'Segoe UI', sans-serif" font-size="18" font-weight="600" fill="#182120">The Bear</text>
+      <text x="96" y="84"
+            font-family="'Segoe UI', sans-serif" font-size="13" fill="#5A6B68">Violet • Airs Tonight</text>
+      <rect x="96" y="96" width="240" height="6" rx="3" fill="#EAF3F1"/>
+      <rect x="96" y="96" width="112" height="6" rx="3" fill="#9BC4BE"/>
+      <circle cx="386" cy="59" r="20" fill="#F6F9F8" stroke="#D0DCD9" stroke-width="2"/>
+      <path d="M 378 59 L 384 65 L 395 53" fill="none" stroke="#7DA8A2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Card 3 (Movie Watchlist Card) -->
+    <g transform="translate(36, 320)" opacity="0.92" filter="url(#cardDropLight)">
+      <rect x="0" y="0" width="412" height="106" rx="22" fill="#FFFFFF" stroke="#D0DCD9" stroke-width="1.5"/>
+      <rect x="16" y="15" width="56" height="76" rx="11" fill="url(#poster3Light)"/>
+      <rect x="33" y="43" width="22" height="18" rx="3" fill="none" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="2"/>
+      <line x1="33" y1="49" x2="55" y2="49" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="1.8"/>
+      <rect x="90" y="19" width="66" height="21" rx="10.5" fill="#EAF3F1"/>
+      <text x="123" y="33.5" text-anchor="middle"
+            font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#4E7771">MOVIE</text>
+      <text x="90" y="61"
+            font-family="'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#182120">Dune: Part Two</text>
+      <text x="90" y="82"
+            font-family="'Segoe UI', sans-serif" font-size="13" fill="#5A6B68">Watchlist • 2h 46m</text>
+      <circle cx="370" cy="53" r="19" fill="#F6F9F8" stroke="#D0DCD9" stroke-width="1.8"/>
+      <path d="M 363 53 L 368 58 L 378 48" fill="none" stroke="#7DA8A2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
