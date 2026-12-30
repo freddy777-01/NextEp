@@ -16,6 +16,7 @@ typedef AuthHeadersResolver = Future<Map<String, String>> Function();
 class GoogleDriveBackupProvider implements CloudBackupProvider {
   GoogleDriveBackupProvider({
     Dio? dio,
+    this._serverClientId = '',
     this._authHeadersResolver,
     this._accountEmailOverride,
   }) : _dio = dio ??
@@ -34,6 +35,7 @@ class GoogleDriveBackupProvider implements CloudBackupProvider {
       'https://www.googleapis.com/upload/drive/v3/files';
 
   final Dio _dio;
+  final String _serverClientId;
   final AuthHeadersResolver? _authHeadersResolver;
   final String? _accountEmailOverride;
 
@@ -52,7 +54,15 @@ class GoogleDriveBackupProvider implements CloudBackupProvider {
 
   Future<void> _ensureInitialized() async {
     if (_initialized || _authHeadersResolver != null) return;
-    await GoogleSignIn.instance.initialize();
+    if (_serverClientId.isEmpty) {
+      throw const BackupException(
+        'Google Drive is not configured in this build. Set GOOGLE_SERVER_CLIENT_ID '
+        '(your Google Cloud Web OAuth Client ID) in config/env.dev.json.',
+      );
+    }
+    await GoogleSignIn.instance.initialize(
+      serverClientId: _serverClientId,
+    );
     _initialized = true;
   }
 

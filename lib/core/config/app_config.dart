@@ -14,6 +14,7 @@ class AppConfig {
     required this.tmdbReadAccessToken,
     required this.tvdbApiKey,
     required this.dropboxAppKey,
+    this.googleServerClientId = '',
   });
 
   factory AppConfig.fromEnvironment() {
@@ -29,6 +30,9 @@ class AppConfig {
       ),
       tvdbApiKey: const String.fromEnvironment('TVDB_API_KEY'),
       dropboxAppKey: const String.fromEnvironment('DROPBOX_APP_KEY'),
+      googleServerClientId: const String.fromEnvironment(
+        'GOOGLE_SERVER_CLIENT_ID',
+      ),
     );
   }
 
@@ -37,6 +41,7 @@ class AppConfig {
   final String tmdbReadAccessToken;
   final String tvdbApiKey;
   final String dropboxAppKey;
+  final String googleServerClientId;
 
   bool get isDev => flavor == AppFlavor.dev;
   bool get isProd => flavor == AppFlavor.prod;
@@ -47,6 +52,8 @@ class AppConfig {
   bool get hasTvdbCredentials => tvdbApiKey.isNotEmpty;
 
   bool get hasDropboxCredentials => dropboxAppKey.isNotEmpty;
+
+  bool get hasGoogleDriveCredentials => googleServerClientId.isNotEmpty;
 }
 
 final appConfigProvider = Provider<AppConfig>((ref) {

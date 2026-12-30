@@ -379,6 +379,12 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Dropbox App Key',
                     configured: config.hasDropboxCredentials,
                   ),
+                  const Divider(),
+                  _ConfigStatusTile(
+                    icon: Icons.cloud_outlined,
+                    title: 'Google Drive OAuth',
+                    configured: config.hasGoogleDriveCredentials,
+                  ),
                 ],
               ),
             ),

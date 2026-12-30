@@ -22,7 +22,10 @@ final localFileBackupProvider = Provider<LocalFileBackupProvider>((ref) {
 });
 
 final googleDriveBackupProvider = Provider<GoogleDriveBackupProvider>((ref) {
-  return GoogleDriveBackupProvider();
+  final config = ref.watch(appConfigProvider);
+  return GoogleDriveBackupProvider(
+    serverClientId: config.googleServerClientId,
+  );
 });
 
 final dropboxBackupProvider = Provider<DropboxBackupProvider>((ref) {
