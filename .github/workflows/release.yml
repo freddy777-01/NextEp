@@ -44,28 +44,42 @@ jobs:
           flutter test
 
       - name: Decode FEMAG Android release keystore
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-keystore.jks
-          cat <<EOF > android/key.properties
-          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
-          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
           storeFile=release-keystore.jks
           EOF
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set; falling back to debug signing."
+          fi
 
       - name: Generate prod dart-define config
         shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+          TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         run: |
           cat <<EOF > config/env.prod.json
           {
             "APP_FLAVOR": "prod",
-            "TMDB_API_KEY": "${{ secrets.TMDB_API_KEY }}",
-            "TMDB_READ_ACCESS_TOKEN": "${{ secrets.TMDB_READ_ACCESS_TOKEN }}",
-            "TVDB_API_KEY": "${{ secrets.TVDB_API_KEY }}",
-            "DROPBOX_APP_KEY": "${{ secrets.DROPBOX_APP_KEY }}",
-            "GOOGLE_SERVER_CLIENT_ID": "${{ secrets.GOOGLE_SERVER_CLIENT_ID }}"
+            "TMDB_API_KEY": "$TMDB_API_KEY",
+            "TMDB_READ_ACCESS_TOKEN": "$TMDB_READ_ACCESS_TOKEN",
+            "TVDB_API_KEY": "$TVDB_API_KEY",
+            "DROPBOX_APP_KEY": "$DROPBOX_APP_KEY",
+            "GOOGLE_SERVER_CLIENT_ID": "$GOOGLE_SERVER_CLIENT_ID"
           }
           EOF
 
