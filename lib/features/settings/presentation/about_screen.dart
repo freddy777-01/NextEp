@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/updates/update_providers.dart';
+
 /// Displays NextEp & FEMAG branding, privacy links, and required TMDB/TheTVDB attributions.
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
   static const String _tmdbUrl = 'https://www.themoviedb.org/';
@@ -26,10 +29,11 @@ class AboutScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    final appVersion = ref.watch(packageInfoProvider).value?.version ?? '1.1.0';
     final logoAsset = isDark
         ? 'assets/branding/nextep_logo_play_next.png'
         : 'assets/branding/nextep_logo_play_next_light.png';
@@ -100,7 +104,7 @@ class AboutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Version 1.0.0 • Local-first TV & movie tracker',
+                          'Version $appVersion • Local-first TV & movie tracker',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
