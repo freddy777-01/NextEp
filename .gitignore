@@ -57,3 +57,8 @@ android/key.properties
 *.keystore
 *.p12
 
+# Local planning & roadmap checklists (kept private locally)
+nextep_implementation_plan.md
+nextep_updates_plan.md
+
+
