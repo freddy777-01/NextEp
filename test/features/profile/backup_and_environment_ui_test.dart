@@ -59,9 +59,9 @@ void main() {
 
     expect(find.text('ENVIRONMENT'), findsNothing);
     expect(find.text('Build Flavor'), findsNothing);
-    expect(find.text('Local .nextep Backup'), findsOneWidget);
-    expect(find.text('Google Drive (appDataFolder)'), findsOneWidget);
-    expect(find.text('Dropbox (App Folder)'), findsOneWidget);
+    expect(find.text('Device Backup (.nextep)'), findsOneWidget);
+    expect(find.text('Google Drive'), findsOneWidget);
+    expect(find.text('Dropbox'), findsOneWidget);
   });
 
   testWidgets(
@@ -90,16 +90,16 @@ void main() {
     expect(find.text('Development'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Local .nextep Backup'),
+      find.text('Device Backup (.nextep)'),
       -300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Local .nextep Backup'));
+    await tester.tap(find.text('Device Backup (.nextep)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Encrypt Backup with Passphrase'), findsOneWidget);
+    expect(find.text('Protect Backup with a Passphrase'), findsOneWidget);
     expect(find.text('Export .nextep'), findsOneWidget);
     expect(find.text('Import .nextep'), findsOneWidget);
   });

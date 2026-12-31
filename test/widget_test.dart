@@ -84,5 +84,13 @@ void main() {
       find.textContaining('not endorsed or certified by TMDB'),
       findsOneWidget,
     );
+
+    // Persistent bottom navigation bar remains accessible on sub-screens and
+    // jumps straight back to any main tab in 1 tap.
+    expect(find.text('Shows'), findsOneWidget);
+    await tester.tap(find.text('Shows'));
+    await tester.pumpAndSettle();
+    expect(find.text('WATCHING'), findsOneWidget);
+    expect(find.text('The Movie Database (TMDB)'), findsNothing);
   });
 }

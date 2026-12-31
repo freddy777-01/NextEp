@@ -11,6 +11,7 @@ abstract final class AppRoutes {
   static const String library = '/profile/library';
   static const String about = '/profile/about';
   static const String catalogFeed = '/explore/feed/:feedKey';
+  static const String personalizedFeed = '/explore/for-you/:mediaType';
   static const String mediaDetail = '/explore/detail/:mediaType/:externalId';
 
   static String catalogFeedPath(
@@ -22,6 +23,10 @@ abstract final class AppRoutes {
       return '$base?window=${upcomingWindow.storageKey}';
     }
     return base;
+  }
+
+  static String personalizedFeedPath(MediaType mediaType) {
+    return '/explore/for-you/${mediaType.storageKey}';
   }
 
   static String mediaDetailPath({

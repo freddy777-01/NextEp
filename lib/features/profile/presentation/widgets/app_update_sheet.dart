@@ -144,7 +144,7 @@ class _AppUpdateSheet extends ConsumerWidget {
                 if (update.sha256Asset != null)
                   const _MetaPill(
                     icon: Icons.verified_user_outlined,
-                    label: 'SHA-256 Verified',
+                    label: 'Verified Download',
                   ),
                 const _MetaPill(
                   icon: Icons.save_outlined,

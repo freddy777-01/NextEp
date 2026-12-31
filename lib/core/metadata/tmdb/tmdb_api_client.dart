@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../config/app_config.dart';
 import '../../database/tables/shows_table.dart';
@@ -437,7 +438,9 @@ class TmdbApiClient {
   }) async {
     if (!hasCredentials) {
       throw const MetadataException(
-        'TMDB credentials are not configured. Run with --dart-define-from-file=config/env.dev.json.',
+        kDebugMode
+            ? 'TMDB credentials are not configured. Run with --dart-define-from-file=config/env.dev.json.'
+            : 'Unable to load the movie & TV catalog right now. Please try again later.',
         isMissingCredentials: true,
       );
     }

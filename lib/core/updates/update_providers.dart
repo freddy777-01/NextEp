@@ -265,7 +265,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
         onVerifying: () {
           state = state.copyWith(
             stage: UpdateStage.verifying,
-            statusMessage: 'Verifying SHA-256 security checksum...',
+            statusMessage: 'Verifying download integrity...',
           );
         },
       );

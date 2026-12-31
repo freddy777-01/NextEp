@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/updates/update_providers.dart';
 import '../../profile/presentation/widgets/app_update_sheet.dart';
 
@@ -49,29 +50,40 @@ const List<_NavItemSpec> _kNavItems = [
   ),
 ];
 
-/// Top-level navigation shell hosting the five NextEp tabs with smooth directional
-/// page cross-fades and a playful elastic sliding Misty Seafoam bottom-nav pill.
+const List<String> _kTabRoutes = [
+  AppRoutes.shows,
+  AppRoutes.movies,
+  AppRoutes.explore,
+  AppRoutes.calendar,
+  AppRoutes.profile,
+];
+
+/// Persistent outer navigation shell keeping the elastic Misty Seafoam bottom
+/// navigation bar reachable even when browsing deep into Media Details,
+/// "More Like This", Catalog Feeds, Library, or About screens.
 class AppShellScreen extends ConsumerStatefulWidget {
   const AppShellScreen({
-    required this.navigationShell,
-    required this.children,
+    required this.location,
+    required this.shellNavigatorKey,
+    required this.child,
     super.key,
   });
 
-  final StatefulNavigationShell navigationShell;
-  final List<Widget> children;
+  final String location;
+  final GlobalKey<NavigatorState> shellNavigatorKey;
+  final Widget child;
 
   @override
   ConsumerState<AppShellScreen> createState() => _AppShellScreenState();
 }
 
 class _AppShellScreenState extends ConsumerState<AppShellScreen> {
-  int _previousIndex = 0;
+  int _activeTabIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _previousIndex = widget.navigationShell.currentIndex;
+    _syncTabIndex(widget.location);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(
@@ -83,40 +95,52 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   @override
   void didUpdateWidget(covariant AppShellScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.navigationShell.currentIndex !=
-        widget.navigationShell.currentIndex) {
-      _previousIndex = oldWidget.navigationShell.currentIndex;
+    if (oldWidget.location != widget.location) {
+      _syncTabIndex(widget.location);
     }
   }
 
-  void _onDestinationSelected(int index) {
-    if (index != widget.navigationShell.currentIndex) {
-      HapticFeedback.selectionClick();
-      _previousIndex = widget.navigationShell.currentIndex;
+  void _syncTabIndex(String path) {
+    if (path == AppRoutes.shows) {
+      _activeTabIndex = 0;
+    } else if (path == AppRoutes.movies) {
+      _activeTabIndex = 1;
+    } else if (path == AppRoutes.explore ||
+        path.startsWith('/explore/feed/') ||
+        path.startsWith('/explore/for-you/')) {
+      _activeTabIndex = 2;
+    } else if (path == AppRoutes.calendar) {
+      _activeTabIndex = 3;
+    } else if (path == AppRoutes.profile || path.startsWith('/profile/')) {
+      _activeTabIndex = 4;
     }
-    widget.navigationShell.goBranch(
-      index,
-      initialLocation: index == widget.navigationShell.currentIndex,
-    );
+    // For `/explore/detail/...`, preserve `_activeTabIndex` so the user stays
+    // anchored to whichever tab they opened the title from.
+  }
+
+  void _onDestinationSelected(int index) {
+    if (index != _activeTabIndex) {
+      HapticFeedback.selectionClick();
+    }
+    setState(() => _activeTabIndex = index);
+
+    // Pop any imperative sub-pages (e.g. RelatedMediaScreen) sitting on top of
+    // GoRouter's page stack, then jump directly back to the chosen root tab.
+    widget.shellNavigatorKey.currentState
+        ?.popUntil((route) => route.settings is Page);
+    context.go(_kTabRoutes[index]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = widget.navigationShell.currentIndex;
-    final movingRight = currentIndex >= _previousIndex;
-
     return Scaffold(
-      body: _AnimatedBranchStack(
-        currentIndex: currentIndex,
-        movingRight: movingRight,
-        children: widget.children,
-      ),
+      body: widget.child,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const AppUpdateBanner(),
           ElasticBottomNavBar(
-            selectedIndex: currentIndex,
+            selectedIndex: _activeTabIndex,
             onDestinationSelected: _onDestinationSelected,
           ),
         ],
@@ -378,24 +402,24 @@ class _ElasticNavItem extends StatelessWidget {
 
 /// Keeps all 5 tab branches alive (preserving scroll & sub-tab state) while
 /// smoothly fading and subtly sliding the active tab into view.
-class _AnimatedBranchStack extends StatefulWidget {
-  const _AnimatedBranchStack({
+class AnimatedBranchStack extends StatefulWidget {
+  const AnimatedBranchStack({
     required this.currentIndex,
-    required this.movingRight,
     required this.children,
+    super.key,
   });
 
   final int currentIndex;
-  final bool movingRight;
   final List<Widget> children;
 
   @override
-  State<_AnimatedBranchStack> createState() => _AnimatedBranchStackState();
+  State<AnimatedBranchStack> createState() => _AnimatedBranchStackState();
 }
 
-class _AnimatedBranchStackState extends State<_AnimatedBranchStack>
+class _AnimatedBranchStackState extends State<AnimatedBranchStack>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  bool _movingRight = true;
 
   @override
   void initState() {
@@ -408,9 +432,10 @@ class _AnimatedBranchStackState extends State<_AnimatedBranchStack>
   }
 
   @override
-  void didUpdateWidget(covariant _AnimatedBranchStack oldWidget) {
+  void didUpdateWidget(covariant AnimatedBranchStack oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentIndex != widget.currentIndex) {
+      _movingRight = widget.currentIndex >= oldWidget.currentIndex;
       _controller
         ..reset()
         ..forward();
@@ -434,7 +459,7 @@ class _AnimatedBranchStackState extends State<_AnimatedBranchStack>
         for (var i = 0; i < widget.children.length; i++)
           _BranchSlot(
             isActive: i == widget.currentIndex,
-            movingRight: widget.movingRight,
+            movingRight: _movingRight,
             disableAnimations: disableAnimations,
             animation: _controller,
             child: widget.children[i],

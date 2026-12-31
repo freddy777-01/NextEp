@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,6 @@ import '../../../core/metadata/models/media_models.dart';
 import '../../../core/widgets/nextep_motion.dart';
 import '../../../core/widgets/nextep_shimmer.dart';
 import '../data/genre_preferences_provider.dart';
-import 'personalized_feed_screen.dart';
 import 'widgets/discover_filter_sheet.dart';
 import 'widgets/genre_picker_sheet.dart';
 import 'widgets/poster_card.dart';
@@ -735,13 +735,9 @@ class _PersonalizedCarouselSection extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
-            onTap: () {
-              Navigator.of(context).push(
-                NextEpMotion.slideFadeRoute<void>(
-                  PersonalizedFeedScreen(mediaType: mediaType),
-                ),
-              );
-            },
+            onTap: () => context.push(
+              AppRoutes.personalizedFeedPath(mediaType),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Row(
@@ -1661,17 +1657,27 @@ class _MissingCredentialsNotice extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.vpn_key_outlined, size: 36, color: colors.primary),
+                Icon(
+                  kDebugMode
+                      ? Icons.vpn_key_outlined
+                      : Icons.cloud_off_rounded,
+                  size: 36,
+                  color: colors.primary,
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  'TMDB API Key Required',
+                  kDebugMode
+                      ? 'TMDB API Key Required'
+                      : 'Catalog Unavailable',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Run NextEp with --dart-define-from-file=config/env.dev.json to load live movies and TV shows from TMDB.',
+                  kDebugMode
+                      ? 'Run NextEp with --dart-define-from-file=config/env.dev.json to load live movies and TV shows from TMDB.'
+                      : 'Could not reach the movie & TV catalog right now. Please check your connection and try again.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,

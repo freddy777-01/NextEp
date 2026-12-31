@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../database/tables/backup_state_table.dart';
@@ -56,8 +57,9 @@ class GoogleDriveBackupProvider implements CloudBackupProvider {
     if (_initialized || _authHeadersResolver != null) return;
     if (_serverClientId.isEmpty) {
       throw const BackupException(
-        'Google Drive is not configured in this build. Set GOOGLE_SERVER_CLIENT_ID '
-        '(your Google Cloud Web OAuth Client ID) in config/env.dev.json.',
+        kDebugMode
+            ? 'Google Drive is not configured yet. Add GOOGLE_SERVER_CLIENT_ID in config/env.dev.json and restart the app.'
+            : 'Google Drive backup is temporarily unavailable in this build. You can still use Device Backup or Dropbox.',
       );
     }
     await GoogleSignIn.instance.initialize(
@@ -119,7 +121,7 @@ class GoogleDriveBackupProvider implements CloudBackupProvider {
     );
     if (headers == null || headers.isEmpty) {
       throw const BackupException(
-        'Google Drive appDataFolder permission was not granted.',
+        'Google Drive backup permission was not granted.',
         isAuthRequired: true,
       );
     }

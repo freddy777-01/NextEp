@@ -295,12 +295,12 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.save_alt_rounded),
-                  title: const Text('Local .nextep Backup'),
+                  title: const Text('Device Backup (.nextep)'),
                   subtitle: Text(
                     backupStates[BackupProviderType.localFile]?.lastBackupAt !=
                             null
                         ? 'Last export: ${_formatBackupStamp(backupStates[BackupProviderType.localFile]!.lastBackupAt!.toLocal())}'
-                        : 'Offline export & import (.nextep)',
+                        : 'Save or restore a backup file offline',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showBackupRestoreSheet(
@@ -311,13 +311,13 @@ class ProfileScreen extends ConsumerWidget {
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.cloud_upload_outlined),
-                  title: const Text('Google Drive (appDataFolder)'),
+                  title: const Text('Google Drive'),
                   subtitle: Text(
                     backupStates[BackupProviderType.googleDrive]
                                 ?.lastBackupAt !=
                             null
                         ? 'Last backup: ${_formatBackupStamp(backupStates[BackupProviderType.googleDrive]!.lastBackupAt!.toLocal())}'
-                        : 'Private hidden cloud backup',
+                        : 'Private hidden backup in your Drive',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showBackupRestoreSheet(
@@ -328,12 +328,12 @@ class ProfileScreen extends ConsumerWidget {
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.folder_shared_outlined),
-                  title: const Text('Dropbox (App Folder)'),
+                  title: const Text('Dropbox'),
                   subtitle: Text(
                     backupStates[BackupProviderType.dropbox]?.lastBackupAt !=
                             null
                         ? 'Last backup: ${_formatBackupStamp(backupStates[BackupProviderType.dropbox]!.lastBackupAt!.toLocal())}'
-                        : '/Apps/NextEp/ private backup',
+                        : 'Private backup in your Dropbox',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showBackupRestoreSheet(
@@ -404,14 +404,14 @@ class ProfileScreen extends ConsumerWidget {
                     title: const Text('App Updates'),
                     subtitle: Text(
                       switch (updateState.stage) {
-                        UpdateStage.checking => 'Checking GitHub Releases...',
+                        UpdateStage.checking => 'Checking for updates...',
                         UpdateStage.downloading => 'Downloading update...',
-                        UpdateStage.verifying => 'Verifying SHA-256...',
+                        UpdateStage.verifying => 'Verifying download...',
                         _ => updateState.hasUpdate
                             ? 'Update ${updateState.availableUpdate!.tagName} available — tap to install'
                             : (updateState.errorMessage ??
                                 updateState.statusMessage ??
-                                'Auto-checks GitHub Releases (v${packageInfo?.version ?? '1.0.0'})'),
+                                'Check for new NextEp versions (v${packageInfo?.version ?? '1.0.0'})'),
                       },
                     ),
                     trailing: updateState.stage == UpdateStage.checking

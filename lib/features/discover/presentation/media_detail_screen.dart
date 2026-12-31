@@ -189,7 +189,8 @@ class _MediaDetailScreenState extends ConsumerState<MediaDetailScreen> {
   }
 
   void _openVideo(MediaDetail detail, MediaVideo video) {
-    Navigator.of(context).push(
+    // Push on root navigator so fullscreen trailer playback hides the bottom nav bar.
+    Navigator.of(context, rootNavigator: true).push(
       NextEpMotion.slideFadeRoute<void>(
         TrailerPlayerScreen(
           title: detail.summary.title,

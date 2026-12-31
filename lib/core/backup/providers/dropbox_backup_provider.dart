@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,7 +71,9 @@ class DropboxBackupProvider implements CloudBackupProvider {
   Future<bool> signIn() async {
     if (!isConfigured) {
       throw const BackupException(
-        'Dropbox App Key is not configured yet. Add DROPBOX_APP_KEY in config/env.dev.json.',
+        kDebugMode
+            ? 'Dropbox App Key is not configured yet. Add DROPBOX_APP_KEY in config/env.dev.json and restart the app.'
+            : 'Dropbox backup is temporarily unavailable in this build. You can still use Device Backup or Google Drive.',
         isAuthRequired: true,
       );
     }

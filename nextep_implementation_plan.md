@@ -71,7 +71,12 @@ Support **Light**, **Dark**, and **System** modes via `ThemeData` (Material 3):
 - [x] Prepare Privacy Policy covering local storage, optional Google Drive `appDataFolder`, and optional Dropbox App Folder backups (`docs/privacy.html`).
 - [ ] Publish v1.0.0 to GitHub Releases + alternative Android stores (Uptodown, Galaxy Store, AppGallery), then Google Play internal track once identity verification completes.
 
+### Phase 6 — Post-v1.0 Polish & Bounded Offline Caching (`v1.1.0`)
+- [ ] **Bounded Disk Image Cache & RAM Cap:** Migrate poster/backdrop/cover rendering to a shared `cached_network_image` cache manager (hard cap ~350 images / 21-day expiry ≈ 15–25 MB max) and cap Flutter's in-memory `ImageCache` at 60 MB / 150 bitmaps with exact `memCacheWidth` decoding.
+- [ ] **Tracked-Library Offline Detail Fallback:** Fall back from `catalog_cache` to local `shows` + `episodes` SQLite tables in `MetadataRepository.getDetail()` & `getTvSeasonEpisodes()` so any tracked title opens offline even right after restoring a `.nextep` backup.
+- [ ] **Stale-While-Offline & Storage Hygiene:** Cache page 1 of *More Like This*, auto-prune `catalog_cache` rows older than 30 days on startup, and add a **Storage & Cache** row in Profile with live cache size + 1-tap safe **Clear Cache**.
+
 ## 5. Definition of Done (MVP)
 - Zero backend server required.
 - Full watch/unwatch tracking works offline.
-- Round-trip restore succeeds for Local JSON, Google Drive, and Dropbox with zero data loss.
+- Round-trip restore succeeds for Local `.nextep`, Google Drive, and Dropbox with zero data loss.

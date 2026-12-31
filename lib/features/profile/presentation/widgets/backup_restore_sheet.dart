@@ -61,18 +61,18 @@ class _BackupRestoreSheetState extends ConsumerState<_BackupRestoreSheet> {
   bool get _isCloud => widget.providerType != BackupProviderType.localFile;
 
   String get _providerTitle => switch (widget.providerType) {
-        BackupProviderType.localFile => 'Local .nextep Backup',
+        BackupProviderType.localFile => 'Device Backup (.nextep)',
         BackupProviderType.googleDrive => 'Google Drive Backup',
         BackupProviderType.dropbox => 'Dropbox Backup',
       };
 
   String get _providerDescription => switch (widget.providerType) {
         BackupProviderType.localFile =>
-          'Export or import a portable .nextep file directly on this device — 100% offline.',
+          'Save or restore your watch history as a .nextep file on this device — works completely offline.',
         BackupProviderType.googleDrive =>
-          'Stored privately inside your hidden Google Drive appDataFolder (NextEp cannot see your other Drive files).',
+          'Saved in a private hidden space inside your Google Drive. NextEp cannot see or access your other Drive files.',
         BackupProviderType.dropbox =>
-          'Stored inside your dedicated /Apps/NextEp/ App Folder via secure PKCE OAuth.',
+          'Saved privately inside a dedicated NextEp folder in your Dropbox. NextEp cannot access your other files.',
       };
 
   Future<void> _signIn() async {
@@ -613,9 +613,9 @@ class _BackupRestoreSheetState extends ConsumerState<_BackupRestoreSheet> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               secondary: const Icon(Icons.enhanced_encryption_outlined),
-              title: const Text('Encrypt Backup with Passphrase'),
+              title: const Text('Protect Backup with a Passphrase'),
               subtitle: const Text(
-                'Zero-knowledge AES-256-GCM encryption before saving',
+                'Lock your backup with a password before saving so only you can open it',
               ),
               value: _encryptBackup,
               onChanged: _isBusy

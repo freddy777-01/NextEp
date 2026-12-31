@@ -179,7 +179,9 @@ class AboutScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Privacy Policy'),
-                  subtitle: const Text('Local-first & zero-backend policy'),
+                  subtitle: const Text(
+                    'Your watch history stays private on your device',
+                  ),
                   trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                   onTap: () => _openUrl(context, _privacyUrl),
                 ),
