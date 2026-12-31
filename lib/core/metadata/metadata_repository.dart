@@ -279,6 +279,10 @@ class MetadataRepository {
     bool markAllAiredWatched = false,
   }) async {
     final summary = detail.summary;
+    final existingBefore = await _db.findShowByExternalKey(
+      summary.source,
+      summary.externalId,
+    );
     final showLocalId = await _db.upsertShowPreservingUserState(
       source: summary.source,
       externalId: summary.externalId,
@@ -291,6 +295,7 @@ class MetadataRepository {
       voteAverage: summary.voteAverage,
       voteCount: summary.voteCount,
       genreIds: MediaGenres.encodeIds(summary.genreIds),
+      productionStatus: detail.statusText,
       initialStatus: initialStatus,
       initialFavorite: initialFavorite,
       syncedAt: _now(),
@@ -335,10 +340,104 @@ class MetadataRepository {
           showLocalId: showLocalId,
           now: _now().toLocal(),
         );
+      } else if (existingBefore?.status == ShowStatus.completed) {
+        // If a previously caught-up continuing show now has newly aired
+        // unwatched episodes, move it back to Watching automatically.
+        final nowLocal = _now().toLocal();
+        final todayEnd =
+            DateTime(nowLocal.year, nowLocal.month, nowLocal.day, 23, 59, 59);
+        final allEps = await _db.getEpisodesForShow(showLocalId);
+        final hasNewAiredUnwatched = allEps.any((ep) {
+          if (ep.seasonNumber <= 0 || ep.watched) return false;
+          final air = ep.airDate;
+          if (air == null) return false;
+          return !air.toLocal().isAfter(todayEnd);
+        });
+        if (hasNewAiredUnwatched) {
+          await _db.updateShowStatus(showLocalId, ShowStatus.watching);
+        }
       }
     }
 
     return showLocalId;
+  }
+
+  /// Refreshes tracked continuing/upcoming TV shows (plus any legacy shows
+  /// missing `productionStatus`) from TMDB so newly announced seasons, air dates,
+  /// and returning premieres stay up to date automatically.
+  Future<({int refreshedCount, int newEpisodesCount, int returnedToWatching})>
+      refreshContinuingTvShows({
+    bool forceRefresh = false,
+    int maxShowsPerRun = 15,
+  }) async {
+    if (!hasTmdbCredentials) {
+      return (refreshedCount: 0, newEpisodesCount: 0, returnedToWatching: 0);
+    }
+
+    final now = _now();
+    final allShows = await _db.getAllShows();
+    final staleCutoff = now.subtract(const Duration(hours: 12));
+
+    final candidates = allShows.where((show) {
+      if (show.mediaType != MediaType.tv) return false;
+      if (show.status == ShowStatus.dropped) return false;
+
+      final isContinuingOrUnknown = show.productionStatus == null ||
+          show.productionStatus!.trim().isEmpty ||
+          isContinuingProductionStatus(show.productionStatus);
+      if (!isContinuingOrUnknown) return false;
+
+      if (!forceRefresh &&
+          show.lastSyncedAt != null &&
+          show.lastSyncedAt!.isAfter(staleCutoff)) {
+        return false;
+      }
+      return true;
+    }).take(maxShowsPerRun).toList();
+
+    var refreshed = 0;
+    var newEpisodes = 0;
+    var returnedToWatching = 0;
+
+    for (final show in candidates) {
+      try {
+        final beforeEps = await _db.getEpisodesForShow(show.localId);
+        final beforeStatus = show.status;
+        final detail = await getDetail(
+          mediaType: MediaType.tv,
+          externalId: show.externalId,
+          forceRefresh: forceRefresh,
+        );
+        await addOrSyncToLibrary(
+          detail,
+          initialStatus: show.status,
+          initialFavorite: show.isFavorite,
+          syncEpisodes: true,
+        );
+        final afterEps = await _db.getEpisodesForShow(show.localId);
+        final updatedShow = await _db.findShowByExternalKey(
+          show.source,
+          show.externalId,
+        );
+        if (afterEps.length > beforeEps.length) {
+          newEpisodes += afterEps.length - beforeEps.length;
+        }
+        if (beforeStatus == ShowStatus.completed &&
+            updatedShow?.status == ShowStatus.watching) {
+          returnedToWatching++;
+        }
+        refreshed++;
+      } on MetadataException {
+        // Offline or transient TMDB error — stop early to avoid spamming requests.
+        break;
+      }
+    }
+
+    return (
+      refreshedCount: refreshed,
+      newEpisodesCount: newEpisodes,
+      returnedToWatching: returnedToWatching,
+    );
   }
 
   /// Ensures a TV show is tracked, marks a whole season watched, and returns

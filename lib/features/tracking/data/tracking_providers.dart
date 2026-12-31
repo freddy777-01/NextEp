@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/tables/shows_table.dart';
 import '../../../core/metadata/metadata_providers.dart';
+import '../../../core/preferences/preferences_provider.dart';
 
 /// Reactive stream of every episode cached in Drift across all tracked shows.
 final allTrackedEpisodesProvider = StreamProvider<List<Episode>>((ref) {
@@ -330,3 +331,179 @@ String formatCalendarDayHeading(DateTime day, {DateTime? now}) {
   final yearSuffix = day.year == today.year ? '' : ', ${day.year}';
   return '$wd, $mo ${day.day}$yearSuffix';
 }
+
+/// A tracked TV show that is continuing (`Returning Series`, `In Production`,
+/// `Planned`) or unreleased, without a scheduled future episode date yet.
+class ContinuingShowUpcomingItem {
+  const ContinuingShowUpcomingItem({
+    required this.show,
+    required this.statusLabel,
+    this.premiereDate,
+  });
+
+  final Show show;
+  final String statusLabel;
+  final DateTime? premiereDate;
+
+  bool get hasPremiereDate => premiereDate != null;
+}
+
+/// Computes tracked continuing or unreleased TV shows that do NOT already appear
+/// in dated upcoming episode groups, so users can see returning series waiting
+/// for their next season or premiere date inside `Shows → UPCOMING`.
+List<ContinuingShowUpcomingItem> computeContinuingShowsUpcoming({
+  required List<Show> shows,
+  required List<Episode> episodes,
+  required DateTime now,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final showIdsWithFutureEpisodes = <int>{};
+
+  for (final ep in episodes) {
+    final air = ep.airDate;
+    if (air == null) continue;
+    final local = air.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    if (!day.isBefore(today)) {
+      showIdsWithFutureEpisodes.add(ep.showLocalId);
+    }
+  }
+
+  final result = <ContinuingShowUpcomingItem>[];
+  for (final show in shows) {
+    if (show.mediaType != MediaType.tv) continue;
+    if (show.status == ShowStatus.dropped) continue;
+    if (showIdsWithFutureEpisodes.contains(show.localId)) continue;
+
+    final localPremiere = show.releaseDate?.toLocal();
+    final premiereDay = localPremiere == null
+        ? null
+        : DateTime(localPremiere.year, localPremiere.month, localPremiere.day);
+    final isFuturePremiere =
+        premiereDay != null && !premiereDay.isBefore(today);
+    final isContinuing = isContinuingProductionStatus(show.productionStatus);
+
+    if (!isContinuing && !isFuturePremiere) continue;
+
+    final rawStatus = show.productionStatus?.trim();
+    final label = (rawStatus != null && rawStatus.isNotEmpty)
+        ? rawStatus
+        : (isFuturePremiere ? 'Upcoming Series' : 'Returning Series');
+
+    result.add(
+      ContinuingShowUpcomingItem(
+        show: show,
+        statusLabel: label,
+        premiereDate: isFuturePremiere ? premiereDay : null,
+      ),
+    );
+  }
+
+  // Sort future-dated premieres soonest-first, then TBA returning shows A–Z.
+  result.sort((a, b) {
+    if (a.hasPremiereDate != b.hasPremiereDate) {
+      return a.hasPremiereDate ? -1 : 1;
+    }
+    if (a.premiereDate != null && b.premiereDate != null) {
+      final cmp = a.premiereDate!.compareTo(b.premiereDate!);
+      if (cmp != 0) return cmp;
+    }
+    return a.show.title.toLowerCase().compareTo(b.show.title.toLowerCase());
+  });
+
+  return result;
+}
+
+/// Formats a compact countdown badge for an upcoming release/air date.
+String formatReleaseCountdown(DateTime targetDate, {DateTime? now}) {
+  final refNow = now ?? DateTime.now();
+  final today = DateTime(refNow.year, refNow.month, refNow.day);
+  final local = targetDate.toLocal();
+  final target = DateTime(local.year, local.month, local.day);
+  final diff = target.difference(today).inDays;
+
+  if (diff <= 0) return 'Today';
+  if (diff == 1) return 'Tomorrow';
+  if (diff < 14) return 'In ${diff}d';
+  if (diff < 60) return 'In ${(diff / 7).round()}w';
+  final months = (diff / 30).round();
+  return 'In ${months}mo';
+}
+
+/// Formats an exact local release/air date (`Jan 14` or `Jan 14, 2027`).
+String formatExactReleaseDate(DateTime date, {DateTime? now}) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final refYear = (now ?? DateTime.now()).year;
+  final local = date.toLocal();
+  final mo = months[local.month - 1];
+  if (local.year == refYear) {
+    return '$mo ${local.day}';
+  }
+  return '$mo ${local.day}, ${local.year}';
+}
+
+/// Throttled once-daily background sync (plus manual pull-to-refresh) for
+/// tracked continuing TV shows so newly announced seasons appear automatically.
+class ContinuingShowsSyncController extends Notifier<bool> {
+  static const String lastSyncStorageKey = 'nextep_continuing_shows_sync_ms';
+  static const Duration autoSyncInterval = Duration(hours: 24);
+
+  bool _sessionChecked = false;
+
+  @override
+  bool build() => false;
+
+  Future<void> syncOnStartupIfDue() async {
+    if (_sessionChecked || state) return;
+    _sessionChecked = true;
+
+    final prefs = ref.read(sharedPreferencesProvider);
+    final lastMs = prefs.getInt(lastSyncStorageKey);
+    if (lastMs != null) {
+      final elapsed = DateTime.now()
+          .difference(DateTime.fromMillisecondsSinceEpoch(lastMs));
+      if (elapsed < autoSyncInterval) return;
+    }
+
+    await refreshNow(forceRefresh: false);
+  }
+
+  Future<({int refreshedCount, int newEpisodesCount, int returnedToWatching})>
+      refreshNow({bool forceRefresh = true}) async {
+    if (state) {
+      return (refreshedCount: 0, newEpisodesCount: 0, returnedToWatching: 0);
+    }
+    state = true;
+    try {
+      final repo = ref.read(metadataRepositoryProvider);
+      final result = await repo.refreshContinuingTvShows(
+        forceRefresh: forceRefresh,
+      );
+      await ref.read(sharedPreferencesProvider).setInt(
+            lastSyncStorageKey,
+            DateTime.now().millisecondsSinceEpoch,
+          );
+      return result;
+    } finally {
+      state = false;
+    }
+  }
+}
+
+final continuingShowsSyncProvider =
+    NotifierProvider<ContinuingShowsSyncController, bool>(
+  ContinuingShowsSyncController.new,
+);

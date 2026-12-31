@@ -12,6 +12,7 @@ import '../../../core/widgets/nextep_toast.dart';
 import '../../tracking/data/favorite_nudge_provider.dart';
 import '../../tracking/data/tracking_providers.dart';
 import '../../tracking/presentation/widgets/favorite_nudge_card.dart';
+import '../../tracking/presentation/widgets/release_reminder_banner.dart';
 import '../../tracking/presentation/widgets/tv_time_top_tabs.dart';
 
 enum _WishlistSubFilter {
@@ -524,16 +525,22 @@ class _MoviesUpcomingTab extends StatelessWidget {
 
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-          itemCount: groups.length,
+          itemCount: groups.length + 1,
           itemBuilder: (context, index) {
-            final group = groups[index];
+            if (index == 0) {
+              return const Padding(
+                padding: EdgeInsets.only(bottom: 14),
+                child: ReleaseReminderBanner(mediaType: MediaType.movie),
+              );
+            }
+            final group = groups[index - 1];
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
                   padding: EdgeInsets.only(
                     left: 4,
-                    top: index == 0 ? 0 : 14,
+                    top: index == 1 ? 0 : 14,
                     bottom: 8,
                   ),
                   child: Text(
@@ -566,26 +573,60 @@ class _MoviesUpcomingTab extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      Expanded(
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.primaryContainer,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
                                         child: Text(
-                                          entry.show.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.titleSmall
+                                          formatReleaseCountdown(
+                                            entry.date,
+                                            now: now,
+                                          ),
+                                          style: theme.textTheme.labelSmall
                                               ?.copyWith(
                                             fontWeight: FontWeight.w700,
+                                            color: colors.onPrimaryContainer,
                                           ),
                                         ),
                                       ),
-                                      if (entry.show.isFavorite)
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        formatExactReleaseDate(
+                                          entry.date,
+                                          now: now,
+                                        ),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      if (entry.show.isFavorite) ...[
+                                        const Spacer(),
                                         Icon(
                                           Icons.favorite_rounded,
                                           size: 15,
                                           color: colors.primary,
                                         ),
+                                      ],
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    entry.show.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style:
+                                        theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
                                   Text(
                                     'In your Wishlist • Releases ${_formatShortDate(entry.date)}',
                                     style: theme.textTheme.bodySmall?.copyWith(

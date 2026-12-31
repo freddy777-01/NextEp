@@ -12,6 +12,7 @@ import '../../../core/widgets/nextep_toast.dart';
 import '../../tracking/data/favorite_nudge_provider.dart';
 import '../../tracking/data/tracking_providers.dart';
 import '../../tracking/presentation/widgets/favorite_nudge_card.dart';
+import '../../tracking/presentation/widgets/release_reminder_banner.dart';
 import '../../tracking/presentation/widgets/tv_time_top_tabs.dart';
 
 enum _WatchingSubFilter {
@@ -183,6 +184,22 @@ class _ShowsScreenState extends ConsumerState<ShowsScreen>
             showsAsync: showsAsync,
             episodesAsync: episodesAsync,
             searchQuery: _searchQuery,
+            onRefresh: () async {
+              final result = await ref
+                  .read(continuingShowsSyncProvider.notifier)
+                  .refreshNow(forceRefresh: true);
+              if (!context.mounted) return;
+              final msg = result.newEpisodesCount > 0
+                  ? 'Found ${result.newEpisodesCount} new episode${result.newEpisodesCount == 1 ? '' : 's'}'
+                  : result.refreshedCount > 0
+                      ? 'Checked ${result.refreshedCount} continuing show${result.refreshedCount == 1 ? '' : 's'} — up to date'
+                      : 'All shows are up to date';
+              NextEpToast.show(
+                context,
+                message: msg,
+                icon: Icons.refresh_rounded,
+              );
+            },
             onOpenDetail: _openDetail,
             onExplore: () => context.go(AppRoutes.explore),
           ),
@@ -435,14 +452,28 @@ class _ShowUpNextCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final nextEp = item.nextEpisode;
+    final isContinuing = isContinuingProductionStatus(item.show.productionStatus);
+    final isEnded = isEndedProductionStatus(item.show.productionStatus);
+    final hasFuturePremiere = item.show.releaseDate != null &&
+        item.show.releaseDate!.toLocal().isAfter(DateTime.now());
 
     final badgeText = nextEp != null
         ? 'S${nextEp.seasonNumber.toString().padLeft(2, '0')} • E${nextEp.episodeNumber.toString().padLeft(2, '0')}'
-        : (isWishlistCard &&
-                item.show.releaseDate != null &&
-                item.show.releaseDate!.toLocal().isAfter(DateTime.now()))
-            ? 'PREMIERES ${item.show.releaseDate!.year}'
-            : item.show.status.label.toUpperCase();
+        : hasFuturePremiere
+            ? 'PREMIERES ${formatExactReleaseDate(item.show.releaseDate!).toUpperCase()}'
+            : isContinuing
+                ? (item.watchedCount > 0 ? 'CAUGHT UP • RETURNING' : 'RETURNING')
+                : isEnded
+                    ? item.show.productionStatus!.toUpperCase()
+                    : item.show.status.label.toUpperCase();
+
+    final subtitleText = nextEp != null
+        ? nextEp.title
+        : hasFuturePremiere
+            ? 'Premieres ${formatExactReleaseDate(item.show.releaseDate!)} • ${formatReleaseCountdown(item.show.releaseDate!)}'
+            : isContinuing && item.watchedCount > 0
+                ? '${item.watchedCount}/${item.totalEpisodesCount} watched • Waiting for next season'
+                : '${item.watchedCount}/${item.totalEpisodesCount} episodes watched';
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -469,14 +500,18 @@ class _ShowUpNextCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: colors.primaryContainer,
+                            color: (nextEp == null && isEnded)
+                                ? colors.surfaceContainerHighest
+                                : colors.primaryContainer,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             badgeText,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: colors.onPrimaryContainer,
+                              color: (nextEp == null && isEnded)
+                                  ? colors.onSurfaceVariant
+                                  : colors.onPrimaryContainer,
                             ),
                           ),
                         ),
@@ -512,9 +547,7 @@ class _ShowUpNextCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      nextEp != null
-                          ? nextEp.title
-                          : '${item.watchedCount}/${item.totalEpisodesCount} episodes watched',
+                      subtitleText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -562,6 +595,7 @@ class _ShowsUpcomingTab extends StatelessWidget {
     required this.showsAsync,
     required this.episodesAsync,
     required this.searchQuery,
+    required this.onRefresh,
     required this.onOpenDetail,
     required this.onExplore,
   });
@@ -569,6 +603,7 @@ class _ShowsUpcomingTab extends StatelessWidget {
   final AsyncValue<List<Show>> showsAsync;
   final AsyncValue<List<Episode>> episodesAsync;
   final String searchQuery;
+  final Future<void> Function() onRefresh;
   final ValueChanged<Show> onOpenDetail;
   final VoidCallback onExplore;
 
@@ -589,43 +624,177 @@ class _ShowsUpcomingTab extends StatelessWidget {
       return true;
     }).toList();
     final episodes = episodesAsync.value ?? const <Episode>[];
+    final now = DateTime.now();
 
     final groups = computeCalendarGroups(
       shows: shows,
       episodes: episodes,
-      now: DateTime.now(),
+      now: now,
       includeTv: true,
       includeMovies: false,
       includeRecentPast: false,
     );
+    final continuingShows = computeContinuingShowsUpcoming(
+      shows: shows,
+      episodes: episodes,
+      now: now,
+    );
 
-    if (groups.isEmpty) {
-      return _EmptyShowsView(
-        icon: Icons.event_outlined,
-        title: 'No upcoming episodes',
-        subtitle:
-            'Add ongoing or upcoming TV shows to your Wishlist or Watching list to see future air dates offline.',
-        actionLabel: 'Explore On-Air Shows',
-        onAction: onExplore,
+    if (groups.isEmpty && continuingShows.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          children: [
+            const ReleaseReminderBanner(mediaType: MediaType.tv),
+            const SizedBox(height: 20),
+            _EmptyShowsView(
+              icon: Icons.event_outlined,
+              title: 'No upcoming episodes',
+              subtitle:
+                  'Add ongoing or upcoming TV shows to your Wishlist or Watching list to see future air dates and returning seasons.',
+              actionLabel: 'Explore On-Air Shows',
+              onAction: onExplore,
+            ),
+          ],
+        ),
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      itemCount: groups.length,
-      itemBuilder: (context, index) {
-        final group = groups[index];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        children: [
+          const ReleaseReminderBanner(mediaType: MediaType.tv),
+          if (groups.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            for (var i = 0; i < groups.length; i++) ...[
+              Padding(
+                padding: EdgeInsets.only(
+                  left: 4,
+                  top: i == 0 ? 0 : 14,
+                  bottom: 8,
+                ),
+                child: Text(
+                  _formatDayHeader(groups[i].day),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              for (final entry in groups[i].entries) ...[
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onOpenDetail(entry.show),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          MediaPosterThumb(
+                            posterPath: entry.show.posterPath,
+                            width: 48,
+                            height: 72,
+                            fallbackIcon: Icons.tv_outlined,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.primaryContainer,
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        formatReleaseCountdown(
+                                          entry.date,
+                                          now: now,
+                                        ),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.onPrimaryContainer,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      formatExactReleaseDate(
+                                        entry.date,
+                                        now: now,
+                                      ),
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    if (entry.show.isFavorite) ...[
+                                      const Spacer(),
+                                      Icon(
+                                        Icons.favorite_rounded,
+                                        size: 14,
+                                        color: colors.primary,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  entry.show.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'S${entry.episode!.seasonNumber.toString().padLeft(2, '0')}E${entry.episode!.episodeNumber.toString().padLeft(2, '0')} • ${entry.episode!.title}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ],
+          if (continuingShows.isNotEmpty) ...[
             Padding(
               padding: EdgeInsets.only(
                 left: 4,
-                top: index == 0 ? 0 : 14,
+                top: groups.isEmpty ? 16 : 18,
                 bottom: 8,
               ),
               child: Text(
-                _formatDayHeader(group.day),
+                'RETURNING & COMING SOON',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -633,17 +802,17 @@ class _ShowsUpcomingTab extends StatelessWidget {
                 ),
               ),
             ),
-            for (final entry in group.entries) ...[
+            for (final item in continuingShows) ...[
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: () => onOpenDetail(entry.show),
+                  onTap: () => onOpenDetail(item.show),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
                         MediaPosterThumb(
-                          posterPath: entry.show.posterPath,
+                          posterPath: item.show.posterPath,
                           width: 48,
                           height: 72,
                           fallbackIcon: Icons.tv_outlined,
@@ -653,17 +822,68 @@ class _ShowsUpcomingTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.primaryContainer,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      item.premiereDate != null
+                                          ? formatReleaseCountdown(
+                                              item.premiereDate!,
+                                              now: now,
+                                            )
+                                          : item.statusLabel.toUpperCase(),
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.onPrimaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                  if (item.premiereDate != null) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      formatExactReleaseDate(
+                                        item.premiereDate!,
+                                        now: now,
+                                      ),
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                  if (item.show.isFavorite) ...[
+                                    const Spacer(),
+                                    Icon(
+                                      Icons.favorite_rounded,
+                                      size: 14,
+                                      color: colors.primary,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 5),
                               Text(
-                                entry.show.title,
+                                item.show.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
-                                'S${entry.episode!.seasonNumber.toString().padLeft(2, '0')}E${entry.episode!.episodeNumber.toString().padLeft(2, '0')} • ${entry.episode!.title}',
+                                item.premiereDate != null
+                                    ? '${item.statusLabel} • Premieres ${formatExactReleaseDate(item.premiereDate!, now: now)}'
+                                    : 'New season expected • Release date TBA',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
@@ -685,8 +905,8 @@ class _ShowsUpcomingTab extends StatelessWidget {
               const SizedBox(height: 8),
             ],
           ],
-        );
-      },
+        ],
+      ),
     );
   }
 }

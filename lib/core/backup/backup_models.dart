@@ -79,6 +79,7 @@ class BackupShowRecord {
     this.voteCount = 0,
     this.isFavorite = false,
     this.genreIds = '',
+    this.productionStatus,
     this.status = ShowStatus.wishlist,
     this.lastSyncedAt,
   });
@@ -95,6 +96,7 @@ class BackupShowRecord {
   final int voteCount;
   final bool isFavorite;
   final String genreIds;
+  final String? productionStatus;
   final ShowStatus status;
   final DateTime? lastSyncedAt;
 
@@ -111,6 +113,7 @@ class BackupShowRecord {
         'voteCount': voteCount,
         'isFavorite': isFavorite,
         'genreIds': genreIds,
+        'productionStatus': productionStatus,
         'status': status.storageKey,
         'lastSyncedAt': lastSyncedAt?.toUtc().toIso8601String(),
       };
@@ -129,6 +132,7 @@ class BackupShowRecord {
       voteCount: (json['voteCount'] as num?)?.toInt() ?? 0,
       isFavorite: json['isFavorite'] as bool? ?? false,
       genreIds: json['genreIds'] as String? ?? '',
+      productionStatus: json['productionStatus'] as String?,
       status: ShowStatus.fromStorageKey(json['status'] as String? ?? 'wishlist'),
       lastSyncedAt: _parseDate(json['lastSyncedAt'] as String?),
     );

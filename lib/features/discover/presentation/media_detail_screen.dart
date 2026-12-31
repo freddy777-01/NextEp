@@ -15,6 +15,7 @@ import '../../../core/widgets/nextep_motion.dart';
 import '../../../core/widgets/nextep_shimmer.dart';
 import '../../../core/widgets/nextep_toast.dart';
 import '../../tracking/data/favorite_nudge_provider.dart';
+import '../../tracking/presentation/widgets/release_reminder_banner.dart';
 import 'related_media_screen.dart';
 import 'trailer_player_screen.dart';
 import 'widgets/poster_card.dart';
@@ -548,6 +549,7 @@ class _DetailBody extends ConsumerWidget {
                 )
               else if (isMediaDetailUnreleased(detail))
                 _TrackedUpcomingCard(
+                  mediaType: summary.mediaType,
                   releaseDate: summary.releaseDate,
                   statusText: detail.statusText,
                   isMutating: isMutating,
@@ -600,6 +602,17 @@ class _DetailBody extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (trackedShow != null &&
+                  !isMediaDetailUnreleased(detail) &&
+                  summary.mediaType == MediaType.tv &&
+                  trackedShow!.status != ShowStatus.dropped &&
+                  isContinuingProductionStatus(detail.statusText)) ...[
+                const SizedBox(height: 10),
+                const ReleaseReminderBanner(
+                  mediaType: MediaType.tv,
+                  compact: true,
+                ),
+              ],
               if (detail.tagline != null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -1162,12 +1175,14 @@ class _DetailFavoriteButtonState extends State<_DetailFavoriteButton>
 
 class _TrackedUpcomingCard extends StatelessWidget {
   const _TrackedUpcomingCard({
+    required this.mediaType,
     required this.releaseDate,
     required this.statusText,
     required this.isMutating,
     required this.onRemove,
   });
 
+  final MediaType mediaType;
   final DateTime? releaseDate;
   final String? statusText;
   final bool isMutating;
@@ -1181,28 +1196,35 @@ class _TrackedUpcomingCard extends StatelessWidget {
         ? 'Releases ${_formatReadableDate(releaseDate!.toLocal())} • Unlocks on release day'
         : '${statusText ?? 'Upcoming'} • Release date TBA';
 
-    return Card(
-      color: colors.primaryContainer.withValues(alpha: 0.45),
-      child: ListTile(
-        leading: Icon(Icons.event_available_rounded, color: colors.primary),
-        title: Text(
-          'In Your Wishlist • Upcoming',
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Card(
+          color: colors.primaryContainer.withValues(alpha: 0.45),
+          child: ListTile(
+            leading: Icon(Icons.event_available_rounded, color: colors.primary),
+            title: Text(
+              'In Your Wishlist • Upcoming',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            trailing: IconButton(
+              tooltip: 'Remove from Wishlist',
+              onPressed: isMutating ? null : onRemove,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
           ),
         ),
-        subtitle: Text(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        trailing: IconButton(
-          tooltip: 'Remove from Wishlist',
-          onPressed: isMutating ? null : onRemove,
-          icon: const Icon(Icons.delete_outline_rounded),
-        ),
-      ),
+        const SizedBox(height: 8),
+        ReleaseReminderBanner(mediaType: mediaType, compact: true),
+      ],
     );
   }
 }

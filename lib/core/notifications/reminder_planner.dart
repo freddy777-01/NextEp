@@ -89,6 +89,9 @@ List<ScheduledReminder> planUpcomingReminders({
   }
 
   // 1. Unwatched TV episodes from non-dropped shows.
+  final tvShowIdsWithFutureEpisodes = <int>{};
+  final todayStart = DateTime(now.year, now.month, now.day);
+
   for (final ep in episodes) {
     if (ep.watched || ep.airDate == null) continue;
     final show = showById[ep.showLocalId];
@@ -100,6 +103,9 @@ List<ScheduledReminder> planUpcomingReminders({
 
     final localAir = ep.airDate!.toLocal();
     final airDay = DateTime(localAir.year, localAir.month, localAir.day);
+    if (!airDay.isBefore(todayStart)) {
+      tvShowIdsWithFutureEpisodes.add(show.localId);
+    }
     upcomingEpisodeDays.add(airDay);
 
     final code =
@@ -143,6 +149,65 @@ List<ScheduledReminder> planUpcomingReminders({
         ),
         title: 'Airs Today • ${show.title}',
         body: '$epLabel is out today',
+        payloadRoute: route,
+        timing: ReminderTiming.releaseDay,
+        category: ReminderCategory.tvReleaseDay,
+      );
+    }
+  }
+
+  // 1b. Unreleased TV shows with a future premiere date and no episode rows yet.
+  for (final show in shows) {
+    if (show.mediaType != MediaType.tv ||
+        show.status == ShowStatus.dropped ||
+        show.releaseDate == null ||
+        tvShowIdsWithFutureEpisodes.contains(show.localId)) {
+      continue;
+    }
+
+    final localPremiere = show.releaseDate!.toLocal();
+    final premiereDay =
+        DateTime(localPremiere.year, localPremiere.month, localPremiere.day);
+    if (premiereDay.isBefore(todayStart)) continue;
+    upcomingEpisodeDays.add(premiereDay);
+
+    final baseKey = 'tv_premiere:${show.externalId}';
+    final route = AppRoutes.mediaDetailPath(
+      mediaType: MediaType.tv,
+      externalId: show.externalId,
+    );
+
+    if (settings.tvEpisodeDayBefore) {
+      final beforeDay = premiereDay.subtract(const Duration(days: 1));
+      scheduleIfInWindow(
+        stableKey: '$baseKey:before',
+        scheduledAt: DateTime(
+          beforeDay.year,
+          beforeDay.month,
+          beforeDay.day,
+          settings.dayBeforeHour,
+          settings.dayBeforeMinute,
+        ),
+        title: 'Premieres Tomorrow • ${show.title}',
+        body: 'Series premiere airs tomorrow — on your Watch List',
+        payloadRoute: route,
+        timing: ReminderTiming.dayBefore,
+        category: ReminderCategory.tvDayBefore,
+      );
+    }
+
+    if (settings.tvEpisodeReleaseDay) {
+      scheduleIfInWindow(
+        stableKey: '$baseKey:day',
+        scheduledAt: DateTime(
+          premiereDay.year,
+          premiereDay.month,
+          premiereDay.day,
+          settings.releaseHour,
+          settings.releaseMinute,
+        ),
+        title: 'Premieres Today • ${show.title}',
+        body: 'Series premiere is out today!',
         payloadRoute: route,
         timing: ReminderTiming.releaseDay,
         category: ReminderCategory.tvReleaseDay,

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/updates/update_providers.dart';
 import '../../profile/presentation/widgets/app_update_sheet.dart';
+import '../../tracking/data/tracking_providers.dart';
 
 class _NavItemSpec {
   const _NavItemSpec({
@@ -88,6 +89,9 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       if (!mounted) return;
       unawaited(
         ref.read(appUpdateControllerProvider.notifier).checkOnStartupIfDue(),
+      );
+      unawaited(
+        ref.read(continuingShowsSyncProvider.notifier).syncOnStartupIfDue(),
       );
     });
   }

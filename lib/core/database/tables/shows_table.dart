@@ -117,6 +117,10 @@ class Shows extends Table {
   /// Comma-separated TMDB genre IDs for local-first taste learning.
   TextColumn get genreIds => text().withDefault(const Constant(''))();
 
+  /// Remote release/production status from TMDB (e.g. `Returning Series`,
+  /// `In Production`, `Planned`, `Ended`, `Canceled`, `Released`).
+  TextColumn get productionStatus => text().nullable()();
+
   TextColumn get status => text()
       .map(const ShowStatusConverter())
       .withDefault(const Constant('watching'))();
@@ -127,4 +131,22 @@ class Shows extends Table {
   List<Set<Column<Object>>> get uniqueKeys => [
         {source, externalId},
       ];
+}
+
+/// Returns true when TMDB reports a TV series as continuing or upcoming
+/// (more seasons or episodes expected even if no air date is announced yet).
+bool isContinuingProductionStatus(String? status) {
+  final normalized = status?.trim().toLowerCase() ?? '';
+  return normalized == 'returning series' ||
+      normalized == 'in production' ||
+      normalized == 'planned' ||
+      normalized == 'pilot';
+}
+
+/// Returns true when TMDB reports a TV series as permanently finished.
+bool isEndedProductionStatus(String? status) {
+  final normalized = status?.trim().toLowerCase() ?? '';
+  return normalized == 'ended' ||
+      normalized == 'canceled' ||
+      normalized == 'cancelled';
 }

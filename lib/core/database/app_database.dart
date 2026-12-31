@@ -14,7 +14,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -32,6 +32,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 3) {
             await m.addColumn(shows, shows.genreIds);
+          }
+          if (from < 4) {
+            await m.addColumn(shows, shows.productionStatus);
           }
         },
         beforeOpen: (OpeningDetails details) async {
@@ -116,6 +119,7 @@ class AppDatabase extends _$AppDatabase {
     double? voteAverage,
     int voteCount = 0,
     String genreIds = '',
+    String? productionStatus,
     ShowStatus initialStatus = ShowStatus.watching,
     bool initialFavorite = false,
     DateTime? syncedAt,
@@ -138,6 +142,7 @@ class AppDatabase extends _$AppDatabase {
             voteCount: Value(voteCount),
             isFavorite: Value(initialFavorite),
             genreIds: Value(genreIds),
+            productionStatus: Value(productionStatus),
             status: Value(initialStatus),
             lastSyncedAt: Value(now),
           ),
@@ -158,6 +163,10 @@ class AppDatabase extends _$AppDatabase {
           genreIds: genreIds.isNotEmpty
               ? Value(genreIds)
               : const Value.absent(),
+          productionStatus:
+              (productionStatus != null && productionStatus.trim().isNotEmpty)
+                  ? Value(productionStatus.trim())
+                  : const Value.absent(),
           lastSyncedAt: Value(now),
         ),
       );
@@ -445,6 +454,10 @@ class AppDatabase extends _$AppDatabase {
               isFavorite: Value(existing.isFavorite || showComp.isFavorite.value),
               genreIds: showComp.genreIds.value.isNotEmpty
                   ? showComp.genreIds
+                  : const Value.absent(),
+              productionStatus: showComp.productionStatus.present &&
+                      (showComp.productionStatus.value?.isNotEmpty ?? false)
+                  ? showComp.productionStatus
                   : const Value.absent(),
               status: existing.status == ShowStatus.completed
                   ? const Value(ShowStatus.completed)

@@ -157,6 +157,17 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _productionStatusMeta = const VerificationMeta(
+    'productionStatus',
+  );
+  @override
+  late final GeneratedColumn<String> productionStatus = GeneratedColumn<String>(
+    'production_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<ShowStatus, String> status =
       GeneratedColumn<String>(
@@ -193,6 +204,7 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
     voteCount,
     isFavorite,
     genreIds,
+    productionStatus,
     status,
     lastSyncedAt,
   ];
@@ -287,6 +299,15 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
         genreIds.isAcceptableOrUnknown(data['genre_ids']!, _genreIdsMeta),
       );
     }
+    if (data.containsKey('production_status')) {
+      context.handle(
+        _productionStatusMeta,
+        productionStatus.isAcceptableOrUnknown(
+          data['production_status']!,
+          _productionStatusMeta,
+        ),
+      );
+    }
     if (data.containsKey('last_synced_at')) {
       context.handle(
         _lastSyncedAtMeta,
@@ -365,6 +386,10 @@ class $ShowsTable extends Shows with TableInfo<$ShowsTable, Show> {
         DriftSqlType.string,
         data['${effectivePrefix}genre_ids'],
       )!,
+      productionStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}production_status'],
+      ),
       status: $ShowsTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -407,6 +432,10 @@ class Show extends DataClass implements Insertable<Show> {
 
   /// Comma-separated TMDB genre IDs for local-first taste learning.
   final String genreIds;
+
+  /// Remote release/production status from TMDB (e.g. `Returning Series`,
+  /// `In Production`, `Planned`, `Ended`, `Canceled`, `Released`).
+  final String? productionStatus;
   final ShowStatus status;
   final DateTime? lastSyncedAt;
   const Show({
@@ -423,6 +452,7 @@ class Show extends DataClass implements Insertable<Show> {
     required this.voteCount,
     required this.isFavorite,
     required this.genreIds,
+    this.productionStatus,
     required this.status,
     this.lastSyncedAt,
   });
@@ -458,6 +488,9 @@ class Show extends DataClass implements Insertable<Show> {
     map['vote_count'] = Variable<int>(voteCount);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['genre_ids'] = Variable<String>(genreIds);
+    if (!nullToAbsent || productionStatus != null) {
+      map['production_status'] = Variable<String>(productionStatus);
+    }
     {
       map['status'] = Variable<String>(
         $ShowsTable.$converterstatus.toSql(status),
@@ -492,6 +525,9 @@ class Show extends DataClass implements Insertable<Show> {
       voteCount: Value(voteCount),
       isFavorite: Value(isFavorite),
       genreIds: Value(genreIds),
+      productionStatus: productionStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productionStatus),
       status: Value(status),
       lastSyncedAt: lastSyncedAt == null && nullToAbsent
           ? const Value.absent()
@@ -518,6 +554,7 @@ class Show extends DataClass implements Insertable<Show> {
       voteCount: serializer.fromJson<int>(json['voteCount']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       genreIds: serializer.fromJson<String>(json['genreIds']),
+      productionStatus: serializer.fromJson<String?>(json['productionStatus']),
       status: serializer.fromJson<ShowStatus>(json['status']),
       lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
     );
@@ -539,6 +576,7 @@ class Show extends DataClass implements Insertable<Show> {
       'voteCount': serializer.toJson<int>(voteCount),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'genreIds': serializer.toJson<String>(genreIds),
+      'productionStatus': serializer.toJson<String?>(productionStatus),
       'status': serializer.toJson<ShowStatus>(status),
       'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
     };
@@ -558,6 +596,7 @@ class Show extends DataClass implements Insertable<Show> {
     int? voteCount,
     bool? isFavorite,
     String? genreIds,
+    Value<String?> productionStatus = const Value.absent(),
     ShowStatus? status,
     Value<DateTime?> lastSyncedAt = const Value.absent(),
   }) => Show(
@@ -574,6 +613,9 @@ class Show extends DataClass implements Insertable<Show> {
     voteCount: voteCount ?? this.voteCount,
     isFavorite: isFavorite ?? this.isFavorite,
     genreIds: genreIds ?? this.genreIds,
+    productionStatus: productionStatus.present
+        ? productionStatus.value
+        : this.productionStatus,
     status: status ?? this.status,
     lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
   );
@@ -604,6 +646,9 @@ class Show extends DataClass implements Insertable<Show> {
           ? data.isFavorite.value
           : this.isFavorite,
       genreIds: data.genreIds.present ? data.genreIds.value : this.genreIds,
+      productionStatus: data.productionStatus.present
+          ? data.productionStatus.value
+          : this.productionStatus,
       status: data.status.present ? data.status.value : this.status,
       lastSyncedAt: data.lastSyncedAt.present
           ? data.lastSyncedAt.value
@@ -627,6 +672,7 @@ class Show extends DataClass implements Insertable<Show> {
           ..write('voteCount: $voteCount, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('genreIds: $genreIds, ')
+          ..write('productionStatus: $productionStatus, ')
           ..write('status: $status, ')
           ..write('lastSyncedAt: $lastSyncedAt')
           ..write(')'))
@@ -648,6 +694,7 @@ class Show extends DataClass implements Insertable<Show> {
     voteCount,
     isFavorite,
     genreIds,
+    productionStatus,
     status,
     lastSyncedAt,
   );
@@ -668,6 +715,7 @@ class Show extends DataClass implements Insertable<Show> {
           other.voteCount == this.voteCount &&
           other.isFavorite == this.isFavorite &&
           other.genreIds == this.genreIds &&
+          other.productionStatus == this.productionStatus &&
           other.status == this.status &&
           other.lastSyncedAt == this.lastSyncedAt);
 }
@@ -686,6 +734,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
   final Value<int> voteCount;
   final Value<bool> isFavorite;
   final Value<String> genreIds;
+  final Value<String?> productionStatus;
   final Value<ShowStatus> status;
   final Value<DateTime?> lastSyncedAt;
   const ShowsCompanion({
@@ -702,6 +751,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     this.voteCount = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.genreIds = const Value.absent(),
+    this.productionStatus = const Value.absent(),
     this.status = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
   });
@@ -719,6 +769,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     this.voteCount = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.genreIds = const Value.absent(),
+    this.productionStatus = const Value.absent(),
     this.status = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
   }) : source = Value(source),
@@ -738,6 +789,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     Expression<int>? voteCount,
     Expression<bool>? isFavorite,
     Expression<String>? genreIds,
+    Expression<String>? productionStatus,
     Expression<String>? status,
     Expression<DateTime>? lastSyncedAt,
   }) {
@@ -755,6 +807,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
       if (voteCount != null) 'vote_count': voteCount,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (genreIds != null) 'genre_ids': genreIds,
+      if (productionStatus != null) 'production_status': productionStatus,
       if (status != null) 'status': status,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
     });
@@ -774,6 +827,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     Value<int>? voteCount,
     Value<bool>? isFavorite,
     Value<String>? genreIds,
+    Value<String?>? productionStatus,
     Value<ShowStatus>? status,
     Value<DateTime?>? lastSyncedAt,
   }) {
@@ -791,6 +845,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
       voteCount: voteCount ?? this.voteCount,
       isFavorite: isFavorite ?? this.isFavorite,
       genreIds: genreIds ?? this.genreIds,
+      productionStatus: productionStatus ?? this.productionStatus,
       status: status ?? this.status,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
     );
@@ -842,6 +897,9 @@ class ShowsCompanion extends UpdateCompanion<Show> {
     if (genreIds.present) {
       map['genre_ids'] = Variable<String>(genreIds.value);
     }
+    if (productionStatus.present) {
+      map['production_status'] = Variable<String>(productionStatus.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(
         $ShowsTable.$converterstatus.toSql(status.value),
@@ -869,6 +927,7 @@ class ShowsCompanion extends UpdateCompanion<Show> {
           ..write('voteCount: $voteCount, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('genreIds: $genreIds, ')
+          ..write('productionStatus: $productionStatus, ')
           ..write('status: $status, ')
           ..write('lastSyncedAt: $lastSyncedAt')
           ..write(')'))
@@ -2118,6 +2177,7 @@ typedef $$ShowsTableCreateCompanionBuilder =
       Value<int> voteCount,
       Value<bool> isFavorite,
       Value<String> genreIds,
+      Value<String?> productionStatus,
       Value<ShowStatus> status,
       Value<DateTime?> lastSyncedAt,
     });
@@ -2136,6 +2196,7 @@ typedef $$ShowsTableUpdateCompanionBuilder =
       Value<int> voteCount,
       Value<bool> isFavorite,
       Value<String> genreIds,
+      Value<String?> productionStatus,
       Value<ShowStatus> status,
       Value<DateTime?> lastSyncedAt,
     });
@@ -2235,6 +2296,11 @@ class $$ShowsTableFilterComposer extends Composer<_$AppDatabase, $ShowsTable> {
 
   ColumnFilters<String> get genreIds => $composableBuilder(
     column: $table.genreIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productionStatus => $composableBuilder(
+    column: $table.productionStatus,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2349,6 +2415,11 @@ class $$ShowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get productionStatus => $composableBuilder(
+    column: $table.productionStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -2419,6 +2490,11 @@ class $$ShowsTableAnnotationComposer
 
   GeneratedColumn<String> get genreIds =>
       $composableBuilder(column: $table.genreIds, builder: (column) => column);
+
+  GeneratedColumn<String> get productionStatus => $composableBuilder(
+    column: $table.productionStatus,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<ShowStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -2495,6 +2571,7 @@ class $$ShowsTableTableManager
                 Value<int> voteCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> genreIds = const Value.absent(),
+                Value<String?> productionStatus = const Value.absent(),
                 Value<ShowStatus> status = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
               }) => ShowsCompanion(
@@ -2511,6 +2588,7 @@ class $$ShowsTableTableManager
                 voteCount: voteCount,
                 isFavorite: isFavorite,
                 genreIds: genreIds,
+                productionStatus: productionStatus,
                 status: status,
                 lastSyncedAt: lastSyncedAt,
               ),
@@ -2529,6 +2607,7 @@ class $$ShowsTableTableManager
                 Value<int> voteCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> genreIds = const Value.absent(),
+                Value<String?> productionStatus = const Value.absent(),
                 Value<ShowStatus> status = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
               }) => ShowsCompanion.insert(
@@ -2545,6 +2624,7 @@ class $$ShowsTableTableManager
                 voteCount: voteCount,
                 isFavorite: isFavorite,
                 genreIds: genreIds,
+                productionStatus: productionStatus,
                 status: status,
                 lastSyncedAt: lastSyncedAt,
               ),
