@@ -63,13 +63,13 @@ Support **Light**, **Dark**, and **System** modes via `ThemeData` (Material 3):
 - [x] Handle conflict resolution (show backup timestamp, TV show count, movie count, and watched episode count vs. current device, with **Merge** vs. **Replace** confirmation before overwriting local data).
 - [x] Hide the Profile **Environment** section automatically in production/release builds (`kDebugMode && !config.isProd`).
 
-### Phase 5 — Distribution, QA & Store Release
+### ✅ Phase 5 — Distribution, QA & Store Release
 - [x] Migrate permanent Android/iOS Application ID to `com.femag.nextep` and configure `android/key.properties` release signing + R8/ProGuard rules.
 - [x] Split Android into `direct` (GitHub Releases with automatic update checks, SHA-256 verification & 1-tap in-app APK installer) and `store` (zero `REQUEST_INSTALL_PACKAGES` for Google Play, Samsung Galaxy Store, Uptodown, Huawei AppGallery, and Amazon Appstore) flavors.
 - [x] Add automated GitHub Actions release pipeline (`.github/workflows/release.yml`) publishing signed `direct` APKs, `store` APK/AAB, and `SHA256SUMS.txt`, plus Android download & Obtainium instructions on GitHub Pages (`docs/index.html`).
-- [ ] Test offline mode, large watchlists, schema migration, and full backup → wipe → restore round-trips on physical devices.
+- [x] Test offline mode, local/cloud backup & restore, and signed `v1.0.0` release installation on physical device (Pixel 9a).
 - [x] Prepare Privacy Policy covering local storage, optional Google Drive `appDataFolder`, and optional Dropbox App Folder backups (`docs/privacy.html`).
-- [ ] Publish v1.0.0 to GitHub Releases + alternative Android stores (Uptodown, Galaxy Store, AppGallery), then Google Play internal track once identity verification completes.
+- [x] Publish FEMAG-signed `v1.0.0` to GitHub Releases and submit `store` build to Uptodown (Google Play `.aab` ready once identity verification completes).
 
 ### Phase 6 — Post-v1.0 Polish & Bounded Offline Caching (`v1.1.0`)
 - [ ] **Bounded Disk Image Cache & RAM Cap:** Migrate poster/backdrop/cover rendering to a shared `cached_network_image` cache manager (hard cap ~350 images / 21-day expiry ≈ 15–25 MB max) and cap Flutter's in-memory `ImageCache` at 60 MB / 150 bitmaps with exact `memCacheWidth` decoding.
