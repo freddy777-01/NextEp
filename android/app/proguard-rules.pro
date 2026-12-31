@@ -1,10 +1,7 @@
-# Flutter & Android embedding
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.** { *; }
--keep class io.flutter.plugins.** { *; }
+# Flutter Gradle plugin already supplies its own consumer keep rules for io.flutter.*.
+# Do not keep io.flutter.** broadly, as that forces R8 to retain optional Play Core
+# deferred-component classes that are not bundled in standard apps.
+-dontwarn com.google.android.play.core.**
 
 # Keep NextEp MainActivity & flavor updater bridge
 -keep class com.femag.nextep.** { *; }
