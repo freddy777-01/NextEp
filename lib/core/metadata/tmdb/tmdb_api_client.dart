@@ -262,6 +262,12 @@ class TmdbApiClient {
         )
         .toList();
 
+    final rawNextEpisode =
+        mediaType == MediaType.tv ? json['next_episode_to_air'] : null;
+    final nextEpisodeToAir = rawNextEpisode is Map
+        ? _parseEpisode(Map<String, dynamic>.from(rawNextEpisode))
+        : null;
+
     return MediaDetail(
       summary: summary,
       genres: genres,
@@ -270,6 +276,7 @@ class TmdbApiClient {
       tagline: _nonEmpty(json['tagline'] as String?),
       numberOfSeasons: (json['number_of_seasons'] as num?)?.toInt(),
       numberOfEpisodes: (json['number_of_episodes'] as num?)?.toInt(),
+      nextEpisodeToAir: nextEpisodeToAir,
       seasons: seasons,
       originCountries: originCountries,
       spokenLanguages: spokenLanguages,

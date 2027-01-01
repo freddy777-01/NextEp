@@ -33,7 +33,7 @@ class AboutScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final appVersion = ref.watch(packageInfoProvider).value?.version ?? '1.1.0';
+    final appVersion = ref.watch(packageInfoProvider).value?.version ?? '1.1.1';
     final logoAsset = isDark
         ? 'assets/branding/nextep_logo_play_next.png'
         : 'assets/branding/nextep_logo_play_next_light.png';
@@ -41,7 +41,12 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('About & Attributions')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Card(
             child: Padding(

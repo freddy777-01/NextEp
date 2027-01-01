@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +8,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/updates/update_providers.dart';
+import '../../../core/updates/whats_new_provider.dart';
+import '../../../core/widgets/nextep_cinema_pattern_background.dart';
 import '../../profile/presentation/widgets/app_update_sheet.dart';
+import '../../profile/presentation/widgets/whats_new_modal.dart';
 import '../../tracking/data/tracking_providers.dart';
 
 class _NavItemSpec {
@@ -81,6 +84,8 @@ class AppShellScreen extends ConsumerStatefulWidget {
 class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   int _activeTabIndex = 0;
 
+  bool _whatsNewChecked = false;
+
   @override
   void initState() {
     super.initState();
@@ -93,13 +98,30 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       unawaited(
         ref.read(continuingShowsSyncProvider.notifier).syncOnStartupIfDue(),
       );
+      unawaited(_maybeShowWhatsNew());
     });
+  }
+
+  Future<void> _maybeShowWhatsNew() async {
+    if (_whatsNewChecked) return;
+    _whatsNewChecked = true;
+    final controller = ref.read(whatsNewControllerProvider);
+    final pending = await controller.checkPendingOnStartup();
+    if (pending == null || !mounted) return;
+    await controller.markVersionSeen(pending.installedVersion);
+    if (!mounted) return;
+    await showWhatsNewModal(
+      context,
+      release: pending.release,
+      installedVersion: pending.installedVersion,
+    );
   }
 
   @override
   void didUpdateWidget(covariant AppShellScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
+      FocusManager.instance.primaryFocus?.unfocus();
       _syncTabIndex(widget.location);
     }
   }
@@ -123,6 +145,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   }
 
   void _onDestinationSelected(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (index != _activeTabIndex) {
       HapticFeedback.selectionClick();
     }
@@ -137,17 +160,21 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: widget.child,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const AppUpdateBanner(),
-          ElasticBottomNavBar(
-            selectedIndex: _activeTabIndex,
-            onDestinationSelected: _onDestinationSelected,
-          ),
-        ],
+    return NextEpCinemaPatternBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: widget.child,
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppUpdateBanner(),
+            ElasticBottomNavBar(
+              selectedIndex: _activeTabIndex,
+              onDestinationSelected: _onDestinationSelected,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -222,21 +249,30 @@ class _ElasticBottomNavBarState extends State<ElasticBottomNavBar>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final disableAnimations =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final bgColor =
+    final baseBg =
         theme.navigationBarTheme.backgroundColor ?? colors.surfaceContainer;
+    final frostedBg = baseBg.withValues(alpha: isDark ? 0.46 : 0.44);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(top: BorderSide(color: colors.outline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: _barHeight,
-          child: LayoutBuilder(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 3.2, sigmaY: 3.2),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: frostedBg,
+            border: Border(
+              top: BorderSide(
+                color: colors.outline.withValues(alpha: isDark ? 0.35 : 0.40),
+              ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: _barHeight,
+              child: LayoutBuilder(
             builder: (context, constraints) {
               final count = _kNavItems.length;
               final itemWidth = constraints.maxWidth / count;
@@ -324,6 +360,8 @@ class _ElasticBottomNavBarState extends State<ElasticBottomNavBar>
               );
             },
           ),
+        ),
+      ),
         ),
       ),
     );
@@ -492,25 +530,28 @@ class _BranchSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return Offstage(
       offstage: !isActive,
-      child: TickerMode(
-        enabled: isActive,
-        child: (!isActive || disableAnimations)
-            ? child
-            : AnimatedBuilder(
-                animation: animation,
-                builder: (context, child) {
-                  final t = Curves.easeOutCubic.transform(animation.value);
-                  final dx = (1.0 - t) * (movingRight ? 14.0 : -14.0);
-                  return Opacity(
-                    opacity: (0.45 + 0.55 * t).clamp(0.0, 1.0),
-                    child: Transform.translate(
-                      offset: Offset(dx, 0),
-                      child: child,
-                    ),
-                  );
-                },
-                child: child,
-              ),
+      child: ExcludeFocus(
+        excluding: !isActive,
+        child: TickerMode(
+          enabled: isActive,
+          child: (!isActive || disableAnimations)
+              ? child
+              : AnimatedBuilder(
+                  animation: animation,
+                  builder: (context, child) {
+                    final t = Curves.easeOutCubic.transform(animation.value);
+                    final dx = (1.0 - t) * (movingRight ? 14.0 : -14.0);
+                    return Opacity(
+                      opacity: (0.45 + 0.55 * t).clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(dx, 0),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: child,
+                ),
+        ),
       ),
     );
   }

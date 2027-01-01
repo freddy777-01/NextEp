@@ -232,6 +232,7 @@ class _RelatedMediaScreenState extends ConsumerState<RelatedMediaScreen> {
                                 width: double.infinity,
                                 isTracked: tracked != null,
                                 isFavorite: tracked?.isFavorite ?? false,
+                                trackedStatus: tracked?.status,
                                 onTap: () => context.push(
                                   AppRoutes.mediaDetailPath(
                                     mediaType: item.mediaType,
@@ -245,10 +246,13 @@ class _RelatedMediaScreenState extends ConsumerState<RelatedMediaScreen> {
                         ),
                       ),
                       if (_isLoadingMore)
-                        const SliverToBoxAdapter(
+                        SliverToBoxAdapter(
                           child: Padding(
-                            padding: EdgeInsets.only(top: 8, bottom: 32),
-                            child: Center(
+                            padding: EdgeInsets.only(
+                              top: 8,
+                              bottom: 32 + MediaQuery.paddingOf(context).bottom,
+                            ),
+                            child: const Center(
                               child: SizedBox(
                                 width: 24,
                                 height: 24,
@@ -260,7 +264,11 @@ class _RelatedMediaScreenState extends ConsumerState<RelatedMediaScreen> {
                           ),
                         )
                       else
-                        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            height: 24 + MediaQuery.paddingOf(context).bottom,
+                          ),
+                        ),
                     ],
                   ),
                 ),

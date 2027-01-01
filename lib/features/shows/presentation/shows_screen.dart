@@ -336,7 +336,12 @@ class _ShowsWatchingTab extends StatelessWidget {
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        4,
+                        16,
+                        28 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       itemCount: filtered.length + (showNudge ? 1 : 0),
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
@@ -414,7 +419,12 @@ class _ShowsWishlistTab extends StatelessWidget {
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            28 + MediaQuery.paddingOf(context).bottom,
+          ),
           itemCount: wishlist.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
@@ -645,7 +655,12 @@ class _ShowsUpcomingTab extends StatelessWidget {
         onRefresh: onRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            28 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             const ReleaseReminderBanner(mediaType: MediaType.tv),
             const SizedBox(height: 20),
@@ -666,7 +681,12 @@ class _ShowsUpcomingTab extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          28 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           const ReleaseReminderBanner(mediaType: MediaType.tv),
           if (groups.isNotEmpty) ...[

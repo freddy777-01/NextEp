@@ -227,6 +227,7 @@ class MediaDetail {
     this.tagline,
     this.numberOfSeasons,
     this.numberOfEpisodes,
+    this.nextEpisodeToAir,
     this.seasons = const [],
     this.originCountries = const [],
     this.spokenLanguages = const [],
@@ -244,6 +245,7 @@ class MediaDetail {
   final String? tagline;
   final int? numberOfSeasons;
   final int? numberOfEpisodes;
+  final EpisodeSummary? nextEpisodeToAir;
   final List<SeasonSummary> seasons;
   final List<String> originCountries;
   final List<String> spokenLanguages;
@@ -266,6 +268,7 @@ class MediaDetail {
         'tagline': tagline,
         'numberOfSeasons': numberOfSeasons,
         'numberOfEpisodes': numberOfEpisodes,
+        'nextEpisodeToAir': nextEpisodeToAir?.toJson(),
         'seasons': seasons.map((s) => s.toJson()).toList(),
         'originCountries': originCountries,
         'spokenLanguages': spokenLanguages,
@@ -281,6 +284,7 @@ class MediaDetail {
     final rawCast = (json['cast'] as List<dynamic>? ?? const []);
     final rawVideos = (json['videos'] as List<dynamic>? ?? const []);
     final rawRecs = (json['recommendations'] as List<dynamic>? ?? const []);
+    final rawNextEpisode = json['nextEpisodeToAir'];
     return MediaDetail(
       summary: MediaSummary.fromJson(
         Map<String, dynamic>.from(json['summary'] as Map? ?? const {}),
@@ -293,6 +297,9 @@ class MediaDetail {
       tagline: json['tagline'] as String?,
       numberOfSeasons: (json['numberOfSeasons'] as num?)?.toInt(),
       numberOfEpisodes: (json['numberOfEpisodes'] as num?)?.toInt(),
+      nextEpisodeToAir: rawNextEpisode is Map
+          ? EpisodeSummary.fromJson(Map<String, dynamic>.from(rawNextEpisode))
+          : null,
       seasons: rawSeasons
           .whereType<Map<dynamic, dynamic>>()
           .map((item) => SeasonSummary.fromJson(Map<String, dynamic>.from(item)))

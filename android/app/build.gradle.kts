@@ -35,6 +35,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "NextEp"
     }
 
     flavorDimensions += "distribution"
@@ -68,6 +69,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Side-by-side dev install so debug builds never collide with
+            // the FEMAG release-signed production app (`com.femag.nextep`).
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appName"] = "NextEp Dev"
+        }
         release {
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")

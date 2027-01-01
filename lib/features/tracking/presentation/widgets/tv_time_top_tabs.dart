@@ -23,8 +23,10 @@ class TvTimeTopTabBar extends StatelessWidget implements PreferredSizeWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(bottom: BorderSide(color: colors.outline)),
+        color: Colors.transparent,
+        border: Border(
+          bottom: BorderSide(color: colors.outline.withValues(alpha: 0.65)),
+        ),
       ),
       child: TabBar(
         controller: controller,

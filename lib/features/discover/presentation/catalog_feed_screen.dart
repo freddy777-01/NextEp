@@ -263,6 +263,7 @@ class _CatalogFeedScreenState extends ConsumerState<CatalogFeedScreen> {
                                           isTracked: tracked != null,
                                           isFavorite:
                                               tracked?.isFavorite ?? false,
+                                          trackedStatus: tracked?.status,
                                           showExactReleaseDate:
                                               _isUpcomingMovies,
                                           onTap: () => context.push(
@@ -278,11 +279,15 @@ class _CatalogFeedScreenState extends ConsumerState<CatalogFeedScreen> {
                                   ),
                                 ),
                                 if (_isLoadingMore)
-                                  const SliverToBoxAdapter(
+                                  SliverToBoxAdapter(
                                     child: Padding(
-                                      padding:
-                                          EdgeInsets.only(top: 8, bottom: 32),
-                                      child: Center(
+                                      padding: EdgeInsets.only(
+                                        top: 8,
+                                        bottom: 32 +
+                                            MediaQuery.paddingOf(context)
+                                                .bottom,
+                                      ),
+                                      child: const Center(
                                         child: SizedBox(
                                           width: 24,
                                           height: 24,
@@ -294,8 +299,11 @@ class _CatalogFeedScreenState extends ConsumerState<CatalogFeedScreen> {
                                     ),
                                   )
                                 else
-                                  const SliverToBoxAdapter(
-                                    child: SizedBox(height: 24),
+                                  SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: 24 +
+                                          MediaQuery.paddingOf(context).bottom,
+                                    ),
                                   ),
                               ],
                             ),

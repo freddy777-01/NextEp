@@ -22,11 +22,13 @@ import '../../../core/updates/update_providers.dart';
 import '../../../core/widgets/nextep_toast.dart';
 import '../../discover/data/genre_preferences_provider.dart';
 import '../../discover/presentation/widgets/genre_picker_sheet.dart';
+import '../../../core/updates/whats_new_catalog.dart';
 import '../../tracking/data/tracking_providers.dart';
 import '../data/profile_cover_provider.dart';
 import 'widgets/app_update_sheet.dart';
 import 'widgets/backup_restore_sheet.dart';
 import 'widgets/profile_cover_picker_sheet.dart';
+import 'widgets/whats_new_modal.dart';
 
 /// Profile tab combining local watch statistics, library overview,
 /// appearance, personalization, celebrations, granular notifications, and attributions.
@@ -72,7 +74,12 @@ class ProfileScreen extends ConsumerWidget {
             onEditCover: () => showProfileCoverPickerSheet(context),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              12,
+              16,
+              28 + MediaQuery.paddingOf(context).bottom,
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 // Compact local watch stats bar directly beneath the cinematic cover
@@ -464,6 +471,29 @@ class ProfileScreen extends ConsumerWidget {
                   const Divider(),
                 ],
                 ListTile(
+                  leading: Icon(
+                    Icons.auto_awesome_rounded,
+                    color: colors.primary,
+                  ),
+                  title: const Text('What\'s New'),
+                  subtitle: Text(
+                    packageInfo != null
+                        ? 'See what\'s new in v${packageInfo.version}'
+                        : 'See the latest highlights & improvements',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    final version = packageInfo?.version ??
+                        kWhatsNewCatalog.first.version;
+                    showWhatsNewModal(
+                      context,
+                      release: whatsNewForVersion(version),
+                      installedVersion: version,
+                    );
+                  },
+                ),
+                const Divider(),
+                ListTile(
                   leading: const Icon(Icons.info_outline_rounded),
                   title: const Text('About & Attributions'),
                   subtitle: Text(
@@ -632,9 +662,9 @@ class _ProfileHeroSliverBar extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   stops: const [0.35, 0.78, 1.0],
                   colors: [
-                    theme.scaffoldBackgroundColor.withValues(alpha: 0.0),
-                    theme.scaffoldBackgroundColor.withValues(alpha: 0.72),
-                    theme.scaffoldBackgroundColor,
+                    colors.surface.withValues(alpha: 0.0),
+                    colors.surface.withValues(alpha: 0.72),
+                    colors.surface,
                   ],
                 ),
               ),

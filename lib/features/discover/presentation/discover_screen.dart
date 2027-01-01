@@ -379,6 +379,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // TV Time-inspired clean underlined Search header + compact Filter icon
@@ -392,6 +393,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         child: TextField(
                           controller: _searchController,
                           onChanged: _onSearchChanged,
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
                           textInputAction: TextInputAction.search,
                           onSubmitted: (value) {
                             _debounce?.cancel();
@@ -561,7 +564,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ),
                     child: ListView.separated(
                       key: ValueKey(_selectedPill),
-                      padding: const EdgeInsets.only(top: 6, bottom: 28),
+                      padding: EdgeInsets.only(
+                        top: 6,
+                        bottom: 28 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       itemCount: sections.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 20),
                       itemBuilder: (context, index) => sections[index],
@@ -862,6 +868,7 @@ class _PersonalizedCarouselSection extends ConsumerWidget {
                     item: item,
                     isTracked: tracked != null,
                     isFavorite: tracked?.isFavorite ?? false,
+                    trackedStatus: tracked?.status,
                     onTap: () => onTap(item),
                   );
                 },
@@ -1034,6 +1041,7 @@ class _UpcomingMoviesWindowSection extends ConsumerWidget {
                     item: item,
                     isTracked: tracked != null,
                     isFavorite: tracked?.isFavorite ?? false,
+                    trackedStatus: tracked?.status,
                     showExactReleaseDate: true,
                     onTap: () => onTap(item),
                   );
@@ -1178,6 +1186,7 @@ class _CatalogCarouselSection extends ConsumerWidget {
                     item: item,
                     isTracked: tracked != null,
                     isFavorite: tracked?.isFavorite ?? false,
+                    trackedStatus: tracked?.status,
                     showExactReleaseDate: isUpcoming,
                     onTap: () => onTap(item),
                   );
@@ -1267,7 +1276,12 @@ class _SearchResultsBody extends StatelessWidget {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 150,
         mainAxisSpacing: 16,
@@ -1283,6 +1297,7 @@ class _SearchResultsBody extends StatelessWidget {
           width: double.infinity,
           isTracked: tracked != null,
           isFavorite: tracked?.isFavorite ?? false,
+          trackedStatus: tracked?.status,
           showMediaTypeBadge: true,
           onTap: () => onTap(item),
         );
@@ -1568,6 +1583,7 @@ class _FilteredDiscoverBody extends StatelessWidget {
                                         isTracked: tracked != null,
                                         isFavorite:
                                             tracked?.isFavorite ?? false,
+                                        trackedStatus: tracked?.status,
                                         onTap: () => onTap(item),
                                       );
                                     },
@@ -1576,11 +1592,14 @@ class _FilteredDiscoverBody extends StatelessWidget {
                                 ),
                               ),
                               if (isLoadingMore)
-                                const SliverToBoxAdapter(
+                                SliverToBoxAdapter(
                                   child: Padding(
-                                    padding:
-                                        EdgeInsets.only(top: 8, bottom: 32),
-                                    child: Center(
+                                    padding: EdgeInsets.only(
+                                      top: 8,
+                                      bottom: 32 +
+                                          MediaQuery.paddingOf(context).bottom,
+                                    ),
+                                    child: const Center(
                                       child: SizedBox(
                                         width: 24,
                                         height: 24,
@@ -1592,8 +1611,11 @@ class _FilteredDiscoverBody extends StatelessWidget {
                                   ),
                                 )
                               else
-                                const SliverToBoxAdapter(
-                                  child: SizedBox(height: 24),
+                                SliverToBoxAdapter(
+                                  child: SizedBox(
+                                    height: 24 +
+                                        MediaQuery.paddingOf(context).bottom,
+                                  ),
                                 ),
                             ],
                           ),

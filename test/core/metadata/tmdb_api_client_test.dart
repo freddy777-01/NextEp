@@ -244,4 +244,66 @@ void main() {
     expect(detail.primaryTrailer?.key, 'trailerKey');
     expect(detail.recommendations.first.title, 'Interstellar');
   });
+
+  test('parses TV next_episode_to_air and round-trips through MediaDetail JSON',
+      () async {
+    final adapter = _FakeHttpAdapter((options) {
+      expect(options.path, '/tv/124364');
+      return _jsonResponse({
+        'id': 124364,
+        'name': 'FROM',
+        'overview': 'A nightmarish town.',
+        'first_air_date': '2022-02-20',
+        'status': 'Returning Series',
+        'number_of_seasons': 5,
+        'number_of_episodes': 40,
+        'next_episode_to_air': {
+          'season_number': 5,
+          'episode_number': 1,
+          'name': 'The Way Out',
+          'overview': 'Season 5 premiere.',
+          'air_date': '2027-04-18',
+          'still_path': '/from_s5e1.jpg',
+          'runtime': 52,
+        },
+        'seasons': [
+          {
+            'season_number': 1,
+            'name': 'Season 1',
+            'air_date': '2022-02-20',
+            'episode_count': 10,
+          },
+          {
+            'season_number': 5,
+            'name': 'Season 5',
+            'air_date': null,
+            'episode_count': 0,
+          },
+        ],
+      });
+    });
+
+    final dio = Dio(BaseOptions(baseUrl: TmdbApiClient.baseUrl))
+      ..httpClientAdapter = adapter;
+    final client = TmdbApiClient(config: testConfig, dio: dio);
+
+    final detail = await client.fetchDetail(
+      mediaType: MediaType.tv,
+      externalId: '124364',
+    );
+
+    expect(detail.nextEpisodeToAir, isNotNull);
+    expect(detail.nextEpisodeToAir!.seasonNumber, 5);
+    expect(detail.nextEpisodeToAir!.episodeNumber, 1);
+    expect(detail.nextEpisodeToAir!.title, 'The Way Out');
+    expect(detail.nextEpisodeToAir!.airDate, DateTime(2027, 4, 18));
+    expect(detail.nextEpisodeToAir!.runtimeMinutes, 52);
+
+    final roundTrip = MediaDetail.fromJson(detail.toJson());
+    expect(roundTrip.nextEpisodeToAir, isNotNull);
+    expect(roundTrip.nextEpisodeToAir!.seasonNumber, 5);
+    expect(roundTrip.nextEpisodeToAir!.episodeNumber, 1);
+    expect(roundTrip.nextEpisodeToAir!.title, 'The Way Out');
+    expect(roundTrip.nextEpisodeToAir!.airDate, DateTime(2027, 4, 18));
+  });
 }

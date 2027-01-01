@@ -15,6 +15,7 @@ import '../../../core/widgets/nextep_motion.dart';
 import '../../../core/widgets/nextep_shimmer.dart';
 import '../../../core/widgets/nextep_toast.dart';
 import '../../tracking/data/favorite_nudge_provider.dart';
+import '../../tracking/data/tracking_providers.dart';
 import '../../tracking/presentation/widgets/release_reminder_banner.dart';
 import 'related_media_screen.dart';
 import 'trailer_player_screen.dart';
@@ -336,6 +337,12 @@ class _DetailBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final summary = detail.summary;
+    final libraryShows = ref.watch(libraryShowsProvider).value ?? const <Show>[];
+    final trackedMap = <String, Show>{
+      for (final show in libraryShows)
+        '${show.source.storageKey}:${show.mediaType.storageKey}:${show.externalId}':
+            show,
+    };
     final backdropUrl = TmdbImageConfig.backdropUrl(summary.backdropPath);
     final posterUrl = TmdbImageConfig.posterUrl(summary.posterPath);
     final regularSeasons =
@@ -378,7 +385,7 @@ class _DetailBody extends ConsumerWidget {
     ];
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 36),
+      padding: EdgeInsets.only(bottom: 36 + MediaQuery.paddingOf(context).bottom),
       children: [
         if (backdropUrl != null)
           Stack(
@@ -602,6 +609,14 @@ class _DetailBody extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (summary.mediaType == MediaType.tv &&
+                  !isMediaDetailUnreleased(detail)) ...[
+                if (resolveTvNextReleaseSummary(detail) case final nextRelease?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _NextTvReleaseStrip(summary: nextRelease),
+                  ),
+              ],
               if (trackedShow != null &&
                   !isMediaDetailUnreleased(detail) &&
                   summary.mediaType == MediaType.tv &&
@@ -645,7 +660,7 @@ class _DetailBody extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (infoRows.isNotEmpty) ...[
+              if (infoRows.isNotEmpty || detail.cast.isNotEmpty) ...[
                 const SizedBox(height: 22),
                 NextEpFadeSlideIn(
                   delay: const Duration(milliseconds: 140),
@@ -684,6 +699,12 @@ class _DetailBody extends ConsumerWidget {
                                     color: colors.onSurface,
                                   ),
                                 ),
+                              ),
+                            ],
+                            if (detail.cast.isNotEmpty) ...[
+                              if (infoRows.isNotEmpty) const Divider(),
+                              _StarringDetailsRow(
+                                stars: detail.cast.take(4).toList(),
                               ),
                             ],
                           ],
@@ -820,9 +841,13 @@ class _DetailBody extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
                       final rec = detail.recommendations[index];
+                      final tracked = trackedMap[rec.key];
                       return PosterCard(
                         item: rec,
                         width: 124,
+                        isTracked: tracked != null,
+                        isFavorite: tracked?.isFavorite ?? false,
+                        trackedStatus: tracked?.status,
                         onTap: () => onOpenRecommendation(rec),
                       );
                     },
@@ -940,6 +965,122 @@ class _TrailerCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _StarringDetailsRow extends StatelessWidget {
+  const _StarringDetailsRow({required this.stars});
+
+  final List<CastMember> stars;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.people_outline_rounded,
+              size: 20,
+              color: colors.primary,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Starring',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final star in stars)
+                      _StarringActorChip(member: star),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StarringActorChip extends StatelessWidget {
+  const _StarringActorChip({required this.member});
+
+  final CastMember member;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final profileUrl = TmdbImageConfig.profileUrl(member.profilePath);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipOval(
+            child: Container(
+              width: 26,
+              height: 26,
+              color: colors.primaryContainer,
+              child: profileUrl != null
+                  ? Image.network(
+                      profileUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.person_outline_rounded,
+                        size: 16,
+                        color: colors.onPrimaryContainer,
+                      ),
+                    )
+                  : Icon(
+                      Icons.person_outline_rounded,
+                      size: 16,
+                      color: colors.onPrimaryContainer,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140),
+            child: Text(
+              member.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1551,9 +1692,11 @@ class _SeasonExpansionTileState extends ConsumerState<_SeasonExpansionTile> {
 
     final airedTracked =
         trackedEpisodes.where((e) => !isAirDateUnreleased(e.airDate)).toList();
+    final isUnannouncedSeason =
+        widget.season.episodeCount == 0 && widget.season.airDate == null;
     final seasonNotAiredYet = trackedEpisodes.isNotEmpty
         ? airedTracked.isEmpty
-        : isAirDateUnreleased(widget.season.airDate);
+        : (isUnannouncedSeason || isAirDateUnreleased(widget.season.airDate));
 
     final watchedCount = airedTracked.where((e) => e.watched).length;
     final airedCount = airedTracked.length;
@@ -1563,7 +1706,9 @@ class _SeasonExpansionTileState extends ConsumerState<_SeasonExpansionTile> {
     final checkboxValue = allWatched ? true : (someWatched ? null : false);
 
     final subtitleText = seasonNotAiredYet
-        ? 'Upcoming${widget.season.airDate != null ? ' • Airs ${_formatReadableDate(widget.season.airDate!.toLocal())}' : ''}'
+        ? (widget.season.airDate != null
+            ? 'Upcoming • Airs ${_formatReadableDate(widget.season.airDate!.toLocal())}'
+            : 'Upcoming • Release date TBA')
         : totalCount > 0
             ? '$watchedCount / $airedCount aired watched'
                 '${totalCount > airedCount ? ' (${totalCount - airedCount} upcoming)' : ''}'
@@ -1724,7 +1869,20 @@ class _SeasonExpansionTileState extends ConsumerState<_SeasonExpansionTile> {
               );
             },
           ),
-        ] else
+        ] else if (isUnannouncedSeason)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Episodes haven\'t been announced yet.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          )
+        else
           _RemoteSeasonEpisodeList(
             externalId: widget.externalId,
             seasonNumber: widget.season.seasonNumber,
@@ -1803,6 +1961,164 @@ class _RemoteSeasonEpisodeList extends ConsumerWidget {
                 : null,
           );
         }).toList(),
+      ),
+    );
+  }
+}
+
+/// Top-of-page summary of the next upcoming episode or season for a TV show.
+class TvNextReleaseSummary {
+  const TvNextReleaseSummary({
+    required this.title,
+    required this.subtitle,
+    required this.hasExactDate,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool hasExactDate;
+}
+
+/// Computes the top-of-page next episode / next season summary for a TV show.
+///
+/// Returns `null` for movies, completely unreleased shows (which already have
+/// a dedicated upcoming card), and ended/canceled shows with no future release.
+TvNextReleaseSummary? resolveTvNextReleaseSummary(
+  MediaDetail detail, {
+  DateTime? now,
+}) {
+  if (detail.summary.mediaType != MediaType.tv ||
+      isMediaDetailUnreleased(detail, now: now)) {
+    return null;
+  }
+
+  final nextEp = detail.nextEpisodeToAir;
+  if (nextEp != null) {
+    final code =
+        'S${nextEp.seasonNumber.toString().padLeft(2, '0')}E${nextEp.episodeNumber.toString().padLeft(2, '0')}';
+    final epTitle = nextEp.title.trim();
+    final hasCustomTitle =
+        epTitle.isNotEmpty && epTitle != 'Episode ${nextEp.episodeNumber}';
+    if (nextEp.airDate != null) {
+      final dateText = formatExactReleaseDate(nextEp.airDate!, now: now);
+      final countdown = formatReleaseCountdown(nextEp.airDate!, now: now);
+      return TvNextReleaseSummary(
+        title: 'Next Episode • $code',
+        subtitle: hasCustomTitle
+            ? '$epTitle • $dateText • $countdown'
+            : 'Airs $dateText • $countdown',
+        hasExactDate: true,
+      );
+    }
+    return TvNextReleaseSummary(
+      title: 'Next Episode • $code',
+      subtitle: hasCustomTitle ? '$epTitle • Air date TBA' : 'Air date TBA',
+      hasExactDate: false,
+    );
+  }
+
+  final regularSeasons =
+      detail.seasons.where((s) => s.seasonNumber > 0).toList();
+
+  final datedUpcomingSeasons = regularSeasons
+      .where((s) => s.airDate != null && isAirDateUnreleased(s.airDate, now: now))
+      .toList()
+    ..sort((a, b) => a.airDate!.compareTo(b.airDate!));
+  if (datedUpcomingSeasons.isNotEmpty) {
+    final nextSeason = datedUpcomingSeasons.first;
+    final dateText = formatExactReleaseDate(nextSeason.airDate!, now: now);
+    final countdown = formatReleaseCountdown(nextSeason.airDate!, now: now);
+    return TvNextReleaseSummary(
+      title: 'Next Season • ${nextSeason.name}',
+      subtitle: 'Airs $dateText • $countdown',
+      hasExactDate: true,
+    );
+  }
+
+  final unannouncedSeasons = regularSeasons
+      .where((s) => s.episodeCount == 0 && s.airDate == null)
+      .toList()
+    ..sort((a, b) => b.seasonNumber.compareTo(a.seasonNumber));
+  if (unannouncedSeasons.isNotEmpty) {
+    final nextSeason = unannouncedSeasons.first;
+    return TvNextReleaseSummary(
+      title: '${nextSeason.name} • Upcoming',
+      subtitle: 'Release date TBA',
+      hasExactDate: false,
+    );
+  }
+
+  if (isContinuingProductionStatus(detail.statusText)) {
+    return TvNextReleaseSummary(
+      title: detail.statusText?.trim().isNotEmpty == true
+          ? detail.statusText!.trim()
+          : 'Returning Series',
+      subtitle: 'Next season release date TBA',
+      hasExactDate: false,
+    );
+  }
+
+  return null;
+}
+
+class _NextTvReleaseStrip extends StatelessWidget {
+  const _NextTvReleaseStrip({required this.summary});
+
+  final TvNextReleaseSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final bgColor = summary.hasExactDate
+        ? colors.primaryContainer.withValues(alpha: 0.45)
+        : colors.surfaceContainerHighest.withValues(alpha: 0.5);
+    final borderColor = summary.hasExactDate
+        ? colors.primary.withValues(alpha: 0.35)
+        : colors.outlineVariant.withValues(alpha: 0.5);
+    final accentColor =
+        summary.hasExactDate ? colors.primary : colors.onSurfaceVariant;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            summary.hasExactDate
+                ? Icons.upcoming_rounded
+                : Icons.schedule_rounded,
+            size: 20,
+            color: accentColor,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  summary.title,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  summary.subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -93,4 +93,47 @@ void main() {
     expect(find.text('WATCHING'), findsOneWidget);
     expect(find.text('The Movie Database (TMDB)'), findsNothing);
   });
+
+  testWidgets(
+    'switching tabs from Explore search dismisses focus so Profile never opens keyboard',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            libraryShowsProvider.overrideWith((ref) => Stream.value(const [])),
+            allTrackedEpisodesProvider
+                .overrideWith((ref) => Stream.value(const [])),
+            backupStatesProvider.overrideWith((ref) => Stream.value(const {})),
+          ],
+          child: const NextEpApp(showSplash: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch to Explore and focus the search TextField.
+      await tester.tap(find.text('Explore'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.hasPrimaryFocus, isTrue);
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<TextField>(),
+        isNotNull,
+      );
+
+      // Switch to Profile: hidden Explore TextField must lose focus.
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<TextField>(),
+        isNull,
+      );
+    },
+  );
 }

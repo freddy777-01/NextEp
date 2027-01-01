@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'nextep_cinema_pattern_background.dart';
+
 /// Shared motion curves, route transitions, and tactile micro-interaction widgets
 /// for NextEp's Material 3 Misty Seafoam experience.
 abstract final class NextEpMotion {
@@ -18,7 +20,7 @@ abstract final class NextEpMotion {
   }) {
     return CustomTransitionPage<T>(
       key: key,
-      child: child,
+      child: NextEpCinemaPatternBackground(child: child),
       transitionDuration: page,
       reverseTransitionDuration: const Duration(milliseconds: 220),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -54,7 +56,7 @@ abstract final class NextEpMotion {
   }) {
     return CustomTransitionPage<T>(
       key: key,
-      child: child,
+      child: NextEpCinemaPatternBackground(child: child),
       transitionDuration: const Duration(milliseconds: 250),
       reverseTransitionDuration: const Duration(milliseconds: 210),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -83,7 +85,7 @@ abstract final class NextEpMotion {
   /// Imperative [PageRoute] with smooth fade + gentle horizontal glide for pushed screens.
   static PageRoute<T> slideFadeRoute<T>(Widget page) {
     return PageRouteBuilder<T>(
-      pageBuilder: (_, _, _) => page,
+      pageBuilder: (_, _, _) => NextEpCinemaPatternBackground(child: page),
       transitionDuration: const Duration(milliseconds: 250),
       reverseTransitionDuration: const Duration(milliseconds: 210),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
